@@ -18,6 +18,11 @@ tooling parses the enums from the Java models, so it cannot drift.
 - **Description is Peter's, verbatim.** Curated; never draft, polish,
   or guess one. If he has not provided it, ask and hold the project
   until he does.
+- **Flag typos, don't fix them.** Check spelling everywhere in a
+  project add — title, description (even though it's his, verbatim),
+  alt text, image names — and flag any misspellings and suggest
+  fixes, instead of silently fixing. Missing punctuation is not a
+  typo (punctuation optional).
 - **Ask once, in one message**, for every field he did not mention —
   the repo skill's ask list for the category, description first if
   missing. Do not drip one question per field.
