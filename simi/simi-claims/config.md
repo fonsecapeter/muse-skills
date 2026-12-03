@@ -53,11 +53,13 @@ Notes:
 - `status_values` (model set 2026-11-05; `doing` added and
   `submitted` redefined 2026-11-23): `todo` = invoice captured
   (PDF in `invoices/todo` + row logged), not yet filed;
-  `doing` = Peter is filing in the portal (quick step, optional to
-  track); `submitted` = Peter has filed (submitted_date = filing
-  date, set from his chat report; PDF moved to
+  `doing` = Tony has picked the claim up in a filing session (set
+  at pickup; a row left in `doing` means a session ended mid-file —
+  resolve it against the portal before refiling); `submitted` =
+  Tony has filed (submitted_date = filing
+  date, set from the filing session's report; PDF moved to
   `invoices/processed`; claim_id filled later, when the claim
-  appears in the portal and he sends the details screenshot);
+  appears in the portal and its details page is read);
   `processed` = Peter deposited the check and amount_paid is filled.
   The sheet's status column carries a strict dropdown with these
   four values; rows added later do not inherit the validation
@@ -68,7 +70,8 @@ Notes:
   below the last data row.
 - `invoice_id` is filled for MPH rows only (blank for other locations,
   per Peter 2026-11-05). `submitted_date` is the filing date, set
-  from Peter's chat report that he filed. `claim_id` comes from the
-  Nationwide portal via the claim-details screenshot — the portal is
-  the source of truth for the claim's identity; receipt emails are
+  from the filing session's report. `claim_id` comes from the
+  Nationwide portal's claim-details page — read by Tony in a later
+  session or from a screenshot Peter sends; the portal is the
+  source of truth for the claim's identity; receipt emails are
   not used.

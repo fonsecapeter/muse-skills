@@ -49,6 +49,10 @@
       "bucket": "simi"
     },
     {
+      "name": "simi-file-claim",
+      "bucket": "simi"
+    },
+    {
       "name": "simi-log-filing",
       "bucket": "simi"
     },

@@ -13,10 +13,13 @@ If any comes back not connected, follow that skill's SKILL.md connect flow
 
 ## Nationwide (my.petinsurance.com)
 
-Peter files manually: the portal bot-checks the Muse browser, so
-there is no browser filing flow. Tony's part is staging the invoice
-(the simi-stage-invoice skill) and handing him the PDF and the login
-link. Never store or reuse his Nationwide credentials.
+Tony files in the portal (simi-file-claim) through the in-app
+browser on Peter's phone: the cloud browser is Akamai-blocked at
+the login submission, while the phone browser signs in cleanly.
+As far as we've seen, that browser is reachable only while the
+Muse app is running on his phone — not confirmed. Sign-in reuses
+Peter's saved login from secure storage (Secure Vault /
+1Password), plus an emailed 6-digit code Peter reads in chat.
 
 ## Learning loop
 

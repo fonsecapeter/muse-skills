@@ -2,8 +2,8 @@
 # scan-inbox — watch Gmail for Mission Pet Hospital invoices and line them
 # up for Peter: dedupe (idempotent), upload each new invoice PDF to the
 # Drive "invoices/todo" folder as invoice_yyyy_mm_dd_<invoice_id>.pdf,
-# and log a todo row in the spreadsheet. Peter files on Nationwide
-# himself; Tony then marks the row submitted and moves the PDF to
+# and log a todo row in the spreadsheet. Tony files on Nationwide
+# (simi-file-claim), then marks the row submitted and moves the PDF to
 # "invoices/processed", closing it as processed when the check lands.
 # Prints a JSON report.
 # Usage: bin/scan-inbox

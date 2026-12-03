@@ -1,6 +1,6 @@
 name: simi_log_filing
 title: Simi log filing
-description: Log a Simi claim Peter filed on Nationwide
+description: Log a Simi claim Tony filed on Nationwide
 include_in_prompt: true
 availability:
   confidential_vm: true
