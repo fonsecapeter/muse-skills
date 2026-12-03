@@ -7,8 +7,9 @@ description: "Track the shared Inventory list"
 
 The shared model for Peter's Inventory list (a Google Tasks list):
 the household's running "we're low / we need" notebook. Domain
-suites (hh-kitchen, camera-batteries) feed off this one list
-through this skill; none of them talks to Google Tasks directly.
+suites (hh-kitchen, camera-batteries, shoe-care) feed off this
+one list through this skill; none of them talks to Google
+Tasks directly.
 
 `bin/inventory` reads the list and completes items on it:
 
@@ -32,7 +33,7 @@ projects whether woodwork, ceramic, or painting:
   `bin/inventory resolve "<term>"` resolves a term to exactly
   one item, across all domains.
 - **type**: the discriminator — `food`, `battery`, `household`,
-  `other`, extended as domains appear.
+  `care`, `other`, extended as domains appear.
 - **product**, **brand**, **product_id**: the exact thing he
   likes, on a domain's platform. Empty is a valid state: an
   unspec'd item is picked fresh at order time, by preference.
@@ -40,13 +41,15 @@ projects whether woodwork, ceramic, or painting:
 
 Type- and domain-specific fields live in namespaced blocks on
 the same record, never in the core: a battery carries
-`battery: {spec}`; kitchen membership is `kitchen: {group}`
-(the line, backstock, specials, learned). A domain reads its
-own block and ignores the rest.
+`battery: {spec}`; a care item carries `care: {materials}`
+(the materials it is safe on); kitchen membership is
+`kitchen: {group}` (the line, backstock, specials, learned).
+A domain reads its own block and ignores the rest.
 
 Higher-level things are composites that reference items by id
 and live in their domain's config: kitchen spec cards (meals),
-camera devices (slots of {item id, quantity}). The catalog is
+camera devices (slots of {item id, quantity}), shoe pairs
+(care slots of {item id, purpose}). The catalog is
 the bottom of the model; composites never duplicate item data.
 
 `bin/inventory items` prints the catalog. `bin/inventory learn

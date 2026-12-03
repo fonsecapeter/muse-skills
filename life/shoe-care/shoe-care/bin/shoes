@@ -1,0 +1,134 @@
+#!/usr/bin/env python3
+# shoes — read Peter's local pair registry and resolve a
+# pair (or an Inventory item naming one) to the care products
+# it takes. The care products themselves are items in the
+# inventory skill's catalog, read through its CLI; the registry
+# holds only pairs, whose care slots reference catalog item ids.
+# Usage:
+#   bin/shoes list               pairs, care slots resolved, as JSON
+#   bin/shoes resolve "<text>"   pairs named in the text,
+#                                with their care slots resolved
+#                                to care specs
+# The registry lives in the local config named in config.json
+# (outside the repo). This CLI never orders anything. Fails loudly
+# (stderr + non-zero exit) on any bad config or unmatched text.
+import argparse
+import json
+import os
+import re
+import subprocess
+import sys
+
+SKILL_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+
+
+def fail(msg):
+    print(f"shoes: {msg}", file=sys.stderr)
+    sys.exit(1)
+
+
+def load_json(path, what):
+    try:
+        with open(path) as f:
+            return json.load(f)
+    except Exception as e:
+        fail(f"cannot load {what} ({path}): {e}")
+
+
+def skill_cfg():
+    return load_json(os.path.join(SKILL_DIR, "config.json"), "config.json")
+
+
+def registry():
+    return load_json(os.path.expanduser(skill_cfg()["local_config"]),
+                     "local pair registry")
+
+
+def catalog_items():
+    items_cli = os.path.expanduser(skill_cfg()["items_cli"])
+    r = subprocess.run([items_cli, "items"],
+                       capture_output=True, text=True)
+    if r.returncode != 0:
+        fail(f"inventory CLI failed reading the catalog: "
+             f"{r.stderr.strip()[:300]}")
+    try:
+        return json.loads(r.stdout).get("items", [])
+    except Exception:
+        fail(f"unparseable catalog response: {r.stdout[:200]}")
+
+
+def tokens(text):
+    words = re.split(r"[^a-z0-9]+", text.lower())
+    return {w[:-1] if w.endswith("s") and len(w) > 2 else w
+            for w in words if w}
+
+
+def pair_names(pair):
+    names = [pair.get("id", "").replace("-", " "),
+             pair.get("name", "")]
+    names += pair.get("aliases", [])
+    return [n for n in names if n]
+
+
+def pair_score(pair, text_tokens):
+    return max((len(tokens(name) & text_tokens)
+                for name in pair_names(pair)), default=0)
+
+
+def resolve_pair(pair, by_id):
+    care = []
+    for slot in pair.get("care", []):
+        item = by_id.get(slot["care_id"])
+        if item is None:
+            fail(f"pair {pair['id']!r} names unknown care item "
+                 f"{slot['care_id']!r}")
+        care.append({**item, "purpose": slot["purpose"]})
+    return {**pair, "care": care}
+
+
+def cmd_list(_args):
+    reg = registry()
+    by_id = {i["id"]: i for i in catalog_items()}
+    print(json.dumps({
+        "pairs": [resolve_pair(p, by_id)
+                  for p in reg.get("pairs", [])],
+    }, indent=2))
+
+
+def cmd_resolve(args):
+    reg = registry()
+    pairs = reg.get("pairs", [])
+    text_tokens = tokens(args.text)
+    scored = [(pair_score(p, text_tokens), p) for p in pairs]
+    best = max((s for s, _ in scored), default=0)
+    hits = [p for s, p in scored if s == best and s > 0]
+    if not hits:
+        named = [i for i in catalog_items()
+                 if i.get("type") == "care"
+                 and tokens(" ".join([i.get("id", ""), i.get("name", ""),
+                                      i.get("shorthand", "")]
+                                     + i.get("aliases", [])))
+                 & text_tokens]
+        if named:
+            ids = {i["id"] for i in named}
+            hits = [p for p in pairs
+                    if any(s["care_id"] in ids
+                           for s in p.get("care", []))]
+    if not hits:
+        fail(f"no pair or care item matches {args.text!r}")
+    by_id = {i["id"]: i for i in catalog_items()}
+    print(json.dumps([resolve_pair(p, by_id) for p in hits], indent=2))
+
+
+def main():
+    parser = argparse.ArgumentParser(prog="shoes")
+    sub = parser.add_subparsers(dest="command", required=True)
+    sub.add_parser("list")
+    p_resolve = sub.add_parser("resolve")
+    p_resolve.add_argument("text")
+    args = parser.parse_args()
+    {"list": cmd_list, "resolve": cmd_resolve}[args.command](args)
+
+
+if __name__ == "__main__":
+    main()
