@@ -1,0 +1,11 @@
+name: simi_file_claim
+title: Simi file claim
+description: File Simi's staged Nationwide claims in the portal
+include_in_prompt: true
+availability:
+  confidential_vm: true
+  needs_speech: false
+skill_improvement:
+  managed: true
+  status: active
+  needs_review: false

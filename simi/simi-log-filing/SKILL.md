@@ -1,16 +1,15 @@
 # simi-log-filing
 
-Log a Nationwide claim Peter just filed: mark the invoice's row
+Log a Nationwide claim Tony just filed: mark the invoice's row
 `submitted` and move its PDF to the processed folder. The state
 machine lives in the simi-claims skill; folder ids and the
 spreadsheet id live in its config.
 
 ## Trigger
 
-Peter reports in chat that he filed, usually with a screenshot of
-what he filed (the portal form + the confirmation). The screenshot
-carries the invoice number, treatment date, and total — it is
-working evidence for logging and is not saved.
+A filing session (simi-file-claim) reports a claim submitted. The
+filing report carries the invoice number, treatment date, and
+total — it is the working evidence for logging.
 
 A filed claim takes a couple of days to appear in the portal, so
 there is no claim_id at this step. The claim id is recorded at
@@ -18,9 +17,9 @@ close-out, from the claim-details page (simi-close-claim).
 
 ## Steps
 
-1. Identify the invoice from Peter's report or screenshot and match
-   it to its sheet row — invoice_id for MPH rows, treatment date +
-   amount otherwise.
+1. Identify the invoice from the filing report and match it to its
+   sheet row — invoice_id for MPH rows, treatment date + amount
+   otherwise.
 2. Set the row's submitted_date to the filing date and its status to
    `submitted`.
 3. Move the invoice PDF from `invoices/todo` to `invoices/processed`.

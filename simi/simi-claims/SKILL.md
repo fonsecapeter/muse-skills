@@ -7,7 +7,9 @@ defer to this skill for the model:
 
 - `simi-inbox-scan` — watches Gmail for new invoice emails
 - `simi-stage-invoice` — stages an invoice PDF into Drive + the sheet
-- `simi-log-filing` — logs a claim Peter filed
+- `simi-file-claim` — files staged claims in the portal (Tony, phone
+  browser, batched)
+- `simi-log-filing` — logs a claim Tony filed
 - `simi-close-claim` — records the claim id and payment, closes the row
 - `simi-reconcile` — verifies Gmail, Drive, and the sheet agree
 
@@ -17,14 +19,16 @@ canonical handoff doc — this model mirrors it.
 ## The state machine
 
 ```
-todo ── Peter files in the portal ──▶ submitted ── Peter deposits the check ──▶ processed
+todo ── Tony files in the portal ──▶ submitted ── Peter deposits the check ──▶ processed
 ```
 
 - `todo` — invoice captured: PDF in `invoices/todo`, row logged.
-- `doing` — Peter is filing in the portal. A quick step, optional to
-  track.
-- `submitted` — Peter has filed. submitted_date is the filing date,
-  set from his chat report, and the PDF moves to
+- `doing` — Tony has picked the claim up in a filing session. Set
+  when filing starts on a claim; a row left in `doing` means a
+  session ended mid-file and is the resume point for the next one.
+  Cleared when the filing is logged (simi-log-filing).
+- `submitted` — Tony has filed. submitted_date is the filing date,
+  set from the filing session's report, and the PDF moves to
   `invoices/processed`. A filed claim takes a couple of days to
   appear in the portal, so the row carries no claim_id yet — the
   claim id is recorded at close-out.
@@ -37,13 +41,19 @@ the validation automatically — apply it to new rows when adding them.
 
 ## Who does what
 
-- **Peter** files each claim himself at https://my.petinsurance.com.
-  He sends a screenshot of what he filed (form + confirmation), later
-  the claim-details screenshot, and a photo of the paper record when
-  he deposits the check.
-- **Tony** stages invoices, keeps the sheet and Drive in line with
-  each filing, archives the claim-details screenshots, and fills the
-  row at close-out.
+- **Tony** files each claim at https://my.petinsurance.com, in the
+  in-app browser on Peter's phone, in batches inside one signed-in
+  session (simi-file-claim). He also stages invoices, keeps the
+  sheet and Drive in line with each filing, archives the
+  claim-details screenshots, and fills the row at close-out.
+- **Peter** takes part in the filing session itself: it runs on
+  his phone and Nationwide's login needs the emailed 6-digit code
+  he reads in chat. The split is process, not permission — the
+  scan-and-stage flow runs on its own, and filing is a separate
+  interactive session because it cannot run hands-off yet. Peter
+  later sends the claim-details screenshot if Tony has not
+  already read it in a session, and a photo of the paper record
+  when he deposits the check.
 - Filing screenshots are working evidence for logging — they are not
   saved. Only claim-details screenshots are archived (simi-close-claim).
 
@@ -129,8 +139,11 @@ the renewal:
 - Read-only by default: reading Gmail/Drive/Sheets is fine. Uploading
   the renamed PDF and appending the spreadsheet row need Peter's
   explicit ask for that claim — his "process this one" counts.
-- Filing on Nationwide always needs Peter's go-ahead on the exact
-  claim content. Never file silently.
+- Filing runs as its own step, separate from the automatic
+  scan-and-stage flow: Tony files staged, in-window claims in an
+  interactive session on Peter's phone (simi-file-claim). Never
+  file a claim that is not staged (status `todo` + PDF in
+  `invoices/todo`) and inside the 12-month filing window.
 - CLIs fail loudly, never silently. Every CLI exits non-zero with a
   stderr message on any failed parse or unconfirmed write, and
   validates its results (return code + parsed fields) before
