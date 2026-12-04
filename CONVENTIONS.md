@@ -69,7 +69,9 @@ substitute for following the conventions.
   (`Run the <name> skill: follow ~/workspace/custom-skills/<name>/SKILL.md ...`).
   The playbook lives in the skill, never in the cron.
 - **Cadence lives in cron definitions.** Skill names and
-  descriptions name the job; the cron carries the schedule.
+  descriptions name the job; the cron carries the schedule. The skill
+  names the job and its trigger only — never a schedule or cadence in
+  the playbook.
 - **Split a multi-job ask into grouped single-job skills.** One
   skill per job, however many jobs the ask carries, grouped under
   a shared group directory (the todo, haircut, and hh-kitchen
@@ -88,6 +90,12 @@ substitute for following the conventions.
 - **State only what has been verified.** A claim about how a service
   or site behaves carries the observation behind it, not lore passed
   between drafts. If it hasn't been checked, it isn't stated as fact.
+  Mechanics that haven't been confirmed are framed as unconfirmed
+  ("as far as we've seen — not confirmed"), never stated as fact.
+- **State the process reason, not a permission gate.** When a step is
+  split off or held back because it is interactive or unproven
+  hands-off, say that plainly — don't frame it as a permission or
+  approval gate when that isn't the reason.
 - **Detail must serve the job.** History, incident narrative, and
   snapshot counts rot and bloat. The playbook carries what changes
   the agent's actions; the story of how a rule was learned lives in

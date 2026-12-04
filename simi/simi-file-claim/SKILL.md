@@ -1,22 +1,34 @@
 # simi-file-claim
 
 File Simi's staged Nationwide claims in the portal, in the
-in-app browser on Peter's phone. One session can work through
-many claims, but the mechanism is strictly one claim at a time —
-each claim's full cycle finishes before the next starts —
-repeated until the queue is drained. The state machine lives in
+in-app browser on Peter's phone. One fresh phone-browser session
+per claim — each claim's full cycle finishes before the next
+claim's session starts. The state machine lives in
 the simi-claims skill; folder ids and the spreadsheet id live in
 its config.
 
 ## Why the phone browser
 
 Nationwide's login is Akamai-blocked for the cloud browser — the
-login form loads, but the submission returns Access Denied. The
-in-app browser on Peter's phone signs in cleanly with the saved
-login plus an emailed 6-digit code Peter reads in chat. As far as
-we've seen, that browser is reachable only while the Muse app is
-running on his phone — not confirmed — so a filing session is
-interactive: it needs Peter, his phone, and his code.
+login form loads, but the submission returns Access Denied. Never
+fall back to the cloud browser for filing: a fallback can only
+fail. The in-app browser on Peter's phone signs in cleanly with
+the saved login plus an emailed 6-digit code Peter reads in chat.
+
+The session keeps working with the Muse app backgrounded —
+foreground is not necessary; Peter can watch the live-activity
+chip progress from another app. What kills it is the phone
+falling asleep or locking while unattended, so Peter keeps the
+phone awake for the session. A filing session is interactive: it
+needs Peter, his phone, and his code.
+
+Expect the session to drop mid-batch. When it does — or when the
+work lands on the cloud browser and hits the Akamai block: stop,
+leave the claim at `doing` (the resume point), and ping Peter to
+pick up his phone / reopen the app; then start a fresh phone
+session for that claim. One fresh session per claim keeps the
+blast radius at one claim. No repeated login attempts against
+the wall.
 
 ## Trigger
 
@@ -44,11 +56,12 @@ A claim is fileable when all of these hold:
    Judgment calls).
 3. Download the invoice PDFs to the workspace and hand them to
    the phone-browser session as file grants.
-4. Sign in at https://my.petinsurance.com with the saved login;
-   enter the emailed 6-digit code Peter reads in chat.
+4. Sign in at https://my.petinsurance.com with the saved login, in a
+   fresh session for this claim; enter the emailed 6-digit code Peter
+   reads in chat.
 5. Per claim — the full cycle (set `doing`, file, log) finishes
-   for a claim before the next claim starts, repeated until the
-   batch is drained. Never file the next claim while one sits
+   for a claim before the next claim's session starts, repeated until
+   the batch is drained. Never file the next claim while one sits
    filed but unlogged; an interruption then leaves at most one
    claim to resolve, never a batch of them.
    - A row already in `doing` may have been submitted before the
@@ -88,7 +101,7 @@ A claim is fileable when all of these hold:
 
 - record-learning (bin/record-learning) — learning loop
 - simi-claims (config.md) — folder ids, spreadsheet id, state machine
-- simi-log-filing — logs each filed claim
+- simi-log-filing (SKILL.md) — logs each filed claim
 - google_drive (external hatch_gws_cli) — read the staged invoice PDFs
 - google_sheets (external hatch_gws_cli) — read the staged queue, set `doing`
 

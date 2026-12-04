@@ -16,9 +16,13 @@ Read-only until Peter confirms a slot.
    2026-10-03). Flag anything adjacent — e.g. an event ending right before
    the shop visit.
 3. **Check Niamke's availability.** Delegate to a live browser task at the
-   booking URL from `config.md`; sign in via haircut-signin. Steps: sign
-   in → select the barber → the service → target date → report the open
-   slots in the target window.
+   booking URL from `config.md`, on the in-app browser on Peter's phone
+   first: Boulevard's Cloudflare Turnstile blocks the cloud browser (the
+   verify-you-are-human checkbox verify-then-resets in a loop, then an
+   "online booking unavailable" banner), while the phone browser passes
+   with no checkbox shown and books cleanly. Sign in via haircut-signin.
+   Steps: sign in → select the barber → the service → target date →
+   report the open slots in the target window.
 4. **Suggest.** Present the open slots and suggest the *latest* one.
    In the suggestion itself, say explicitly that his calendar was checked
    for the target window: confirm the suggested slot fits, or name what he
