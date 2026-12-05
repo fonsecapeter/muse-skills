@@ -1,0 +1,4 @@
+{
+  "local_config": "~/workspace/shoe-care/registry.json",
+  "items_cli": "~/workspace/custom-skills/inventory/bin/inventory"
+}

@@ -144,6 +144,11 @@
       "path": "life/camera-batteries/camera-batteries-order"
     },
     {
+      "name": "shoe-care",
+      "bucket": "life",
+      "path": "life/shoe-care/shoe-care"
+    },
+    {
       "name": "hh-kitchen-restock",
       "bucket": "life",
       "path": "life/hh-kitchen/hh-kitchen-restock"

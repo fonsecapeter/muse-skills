@@ -1,0 +1,10 @@
+name: shoe_care
+title: Shoe Care
+description: 'Track which pair takes which care products'
+include_in_prompt: true
+availability:
+  confidential_vm: true
+  needs_speech: false
+skill_improvement:
+  managed: true
+  needs_review: true
