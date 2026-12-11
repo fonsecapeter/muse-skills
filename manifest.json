@@ -37,6 +37,10 @@
       "path": "studio/learning/sweep-learnings"
     },
     {
+      "name": "notion",
+      "bucket": "utils"
+    },
+    {
       "name": "simi-claims",
       "bucket": "simi"
     },
@@ -90,10 +94,6 @@
       "name": "todo-find",
       "bucket": "gtd",
       "path": "gtd/todo/todo-find"
-    },
-    {
-      "name": "notion",
-      "bucket": "gtd"
     },
     {
       "name": "haircut-book",
