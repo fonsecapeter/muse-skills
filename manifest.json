@@ -197,6 +197,10 @@
       "name": "date-idea-done",
       "bucket": "life",
       "path": "life/date-ideas/date-idea-done"
+    },
+    {
+      "name": "migraine-log",
+      "bucket": "life"
     }
   ]
 }

@@ -1,0 +1,212 @@
+#!/usr/bin/env python3
+# log-episode — add one migraine episode as a row in Peter's
+# "Migraine Log" Notion database.
+# Usage: bin/log-episode [--date YYYY-MM-DD] [--title "<title>"]
+#        [--peak N] [--duration-hours N] [--aura "<aura>"]
+#        [--prodrome "a,b"] [--prodrome-lead-hours N]
+#        [--triggers "a,b"] [--sleep-hours N] [--onset "<when>"]
+#        [--pain "a,b"] [--pain-quality "a,b"] [--symptoms "a,b"]
+#        [--aura-minutes N] [--treatment "<text>"]
+#        [--response-2h "<response>"] [--impact "<impact>"]
+#        [--postdrome "a,b"] [--helped "<text>"] [--notes "<text>"]
+# Multi-select values must come from config.json's vocabulary.
+# Fields not passed stay empty (unknown is not "none"). Re-reads
+# the created row to verify before printing success. Fails loudly
+# (stderr + non-zero exit) on bad values or a duplicate title.
+import argparse
+import datetime
+import json
+import os
+import subprocess
+import sys
+
+SKILL_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+try:
+    cfg = json.load(open(os.path.join(SKILL_DIR, "config.json")))
+except Exception as e:
+    print(f"log-episode: cannot load config.json: {e}", file=sys.stderr)
+    sys.exit(1)
+API = os.path.expanduser(cfg["notion_api"])
+DB_ID = cfg["database_id"]
+VOCAB = cfg["vocabulary"]
+
+
+def fail(msg):
+    print(f"log-episode: {msg}", file=sys.stderr)
+    sys.exit(1)
+
+
+def notion(method, path, data=None):
+    args = [API, method, path]
+    if data is not None:
+        args += ["--data", json.dumps(data)]
+    r = subprocess.run(args, capture_output=True, text=True)
+    if r.returncode != 0:
+        fail(f"notion-api failed: {method} {path}: {r.stderr.strip()[:300]}")
+    try:
+        body = json.loads(r.stdout)
+    except Exception:
+        fail(f"unparseable response: {r.stdout[:200]}")
+    if body.get("object") == "error":
+        fail(f"Notion API error: {body.get('message')}")
+    return body
+
+
+def parse_multi(flag, raw, vocab_key):
+    if raw is None:
+        return None
+    values = [v.strip() for v in raw.split(",") if v.strip()]
+    bad = [v for v in values if v not in VOCAB[vocab_key]]
+    if bad:
+        fail(f"{flag} value(s) {bad} not in vocabulary {VOCAB[vocab_key]}")
+    return values
+
+
+def title_of(page):
+    for v in page.get("properties", {}).values():
+        if v.get("type") == "title":
+            return "".join(t.get("plain_text", "") for t in v.get("title", []))
+    return ""
+
+
+def all_rows():
+    out, cursor = [], None
+    while True:
+        data = {"page_size": 100}
+        if cursor:
+            data["start_cursor"] = cursor
+        d = notion("POST", f"/databases/{DB_ID}/query", data)
+        out.extend(d.get("results", []))
+        if not d.get("has_more"):
+            return out
+        cursor = d.get("next_cursor")
+
+
+def rich(text):
+    return {"rich_text": [{"type": "text", "text": {"content": text}}]}
+
+
+def multi(values):
+    return {"multi_select": [{"name": v} for v in values]}
+
+
+parser = argparse.ArgumentParser(prog="log-episode")
+parser.add_argument("--date", default=datetime.date.today().isoformat())
+parser.add_argument("--title")
+parser.add_argument("--peak", type=float)
+parser.add_argument("--duration-hours", type=float)
+parser.add_argument("--aura")
+parser.add_argument("--prodrome")
+parser.add_argument("--triggers")
+parser.add_argument("--pain")
+parser.add_argument("--symptoms")
+parser.add_argument("--sleep-hours", type=float)
+parser.add_argument("--onset")
+parser.add_argument("--pain-quality")
+parser.add_argument("--aura-minutes", type=float)
+parser.add_argument("--prodrome-lead-hours", type=float)
+parser.add_argument("--treatment")
+parser.add_argument("--response-2h")
+parser.add_argument("--impact")
+parser.add_argument("--postdrome")
+parser.add_argument("--helped")
+parser.add_argument("--notes")
+args = parser.parse_args()
+
+try:
+    datetime.date.fromisoformat(args.date)
+except ValueError:
+    fail(f"--date {args.date!r} is not YYYY-MM-DD")
+if args.peak is not None and not 1 <= args.peak <= 5:
+    fail(f"--peak {args.peak} is outside Peter's 1-5 check-in scale")
+for flag, value, vocab_key in [
+        ("--aura", args.aura, "aura"),
+        ("--onset", args.onset, "onset_timing"),
+        ("--response-2h", args.response_2h, "response_2h"),
+        ("--impact", args.impact, "functional_impact")]:
+    if value is not None and value not in VOCAB[vocab_key]:
+        fail(f"{flag} {value!r} not in vocabulary {VOCAB[vocab_key]}")
+for flag, value, lo, hi in [
+        ("--duration-hours", args.duration_hours, 0, None),
+        ("--sleep-hours", args.sleep_hours, 0, 24),
+        ("--aura-minutes", args.aura_minutes, 0, None),
+        ("--prodrome-lead-hours", args.prodrome_lead_hours, 0, None)]:
+    if value is not None and (value < lo or (hi is not None and value > hi)):
+        fail(f"{flag} {value} is outside the plausible range")
+
+prodrome = parse_multi("--prodrome", args.prodrome, "prodrome")
+triggers = parse_multi("--triggers", args.triggers, "triggers")
+pain = parse_multi("--pain", args.pain, "pain_location")
+symptoms = parse_multi("--symptoms", args.symptoms, "symptoms")
+pain_quality = parse_multi("--pain-quality", args.pain_quality, "pain_quality")
+postdrome = parse_multi("--postdrome", args.postdrome, "postdrome")
+
+title = args.title or args.date
+for row in all_rows():
+    if title_of(row).strip().lower() == title.strip().lower():
+        fail(f"{title!r} is already in the log (row {row['id']}); "
+             "pass --title for a second episode the same day")
+
+props = {
+    "Episode": {"title": [{"type": "text", "text": {"content": title}}]},
+    "Date": {"date": {"start": args.date}},
+}
+if args.peak is not None:
+    props["Peak severity"] = {"number": args.peak}
+if args.duration_hours is not None:
+    props["Duration hours"] = {"number": args.duration_hours}
+if args.aura is not None:
+    props["Aura"] = {"select": {"name": args.aura}}
+if prodrome:
+    props["Prodrome"] = multi(prodrome)
+if triggers:
+    props["Triggers"] = multi(triggers)
+if pain:
+    props["Pain location"] = multi(pain)
+if symptoms:
+    props["Symptoms"] = multi(symptoms)
+if args.sleep_hours is not None:
+    props["Sleep hours prior night"] = {"number": args.sleep_hours}
+if args.onset is not None:
+    props["Onset timing"] = {"select": {"name": args.onset}}
+if pain_quality:
+    props["Pain quality"] = multi(pain_quality)
+if args.aura_minutes is not None:
+    props["Aura minutes"] = {"number": args.aura_minutes}
+if args.prodrome_lead_hours is not None:
+    props["Prodrome lead hours"] = {"number": args.prodrome_lead_hours}
+if args.treatment:
+    props["Treatment"] = rich(args.treatment)
+if args.response_2h is not None:
+    props["2h response"] = {"select": {"name": args.response_2h}}
+if args.impact is not None:
+    props["Functional impact"] = {"select": {"name": args.impact}}
+if postdrome:
+    props["Postdrome"] = multi(postdrome)
+if args.helped:
+    props["What helped"] = rich(args.helped)
+if args.notes:
+    props["Notes"] = rich(args.notes)
+
+created = notion("POST", "/pages", {
+    "parent": {"database_id": DB_ID},
+    "icon": {"type": "emoji", "emoji": "\U0001F9E0"},
+    "properties": props,
+})
+row = notion("GET", f"/pages/{created['id']}")
+p = row.get("properties", {})
+checks = [
+    title_of(row) == title,
+    (p.get("Date", {}).get("date") or {}).get("start") == args.date,
+    args.peak is None or p.get("Peak severity", {}).get("number") == args.peak,
+]
+if not all(checks):
+    fail(f"verification failed for new row {created['id']}: {json.dumps(p)[:400]}")
+print(json.dumps({
+    "logged": title,
+    "date": args.date,
+    "peak_severity": args.peak,
+    "row_id": row["id"],
+    "url": row.get("url"),
+    "verified": True,
+}, indent=1))
