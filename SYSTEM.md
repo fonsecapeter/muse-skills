@@ -21,6 +21,9 @@ not here.
   triage, vehicle maintenance.
 - **studio/** — the skills system itself: how skills are written,
   what they depend on, and how they learn from corrections.
+- **utils/** — general-purpose access layers other buckets build
+  on (e.g. Notion access). No domain of its own; domain schemas
+  and conventions stay with their domains.
 
 ## Boundaries
 
