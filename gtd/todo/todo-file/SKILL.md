@@ -6,8 +6,8 @@ description: "File a new TODO"
 # Todo File
 
 Filing new todos into Peter's TODO database, his way. The notion
-skill owns the API mechanics; all Notion access defers to its
-`bin/notion-api`.
+skill owns the API mechanics; all Notion access defers to the
+legacy-notion connector's `notion-api` CLI.
 
 System map: `~/workspace/custom-skills/SYSTEM.md` — how Peter's
 capture → todos → digests → completions system fits together.
@@ -71,7 +71,7 @@ when it edits an existing body:
   `config.md`.
 
 ## Dependencies
-- notion (bin/notion-api) — all Notion reads/writes go through it; never reimplement auth
+- notion (~/workspace/custom-connectors/custom.legacy-notion/bin/notion-api) — all Notion reads/writes go through it; never reimplement auth
 - todo-find (bin/find-todo) — the pre-creation scan for duplicates, parents, and dependencies
 - record-learning (bin/record-learning) — learning loop
 

@@ -11,8 +11,8 @@ are, how to know one is coming (prodrome early warnings), and what
 to do when it happens — plus, over time, a clearer picture of what
 kind of migraines he has. Machine values live in `config.json`,
 which the CLIs parse directly: the database id, the path to the
-notion skill's `bin/notion-api` (all Notion access defers to it),
-the severity scale, and the controlled vocabularies for the
+legacy-notion connector's `notion-api` CLI (all Notion access
+defers to it), the severity scale, and the controlled vocabularies for the
 multi-select fields, and the path to Peter's baseline profile
 (his known patterns and family history — read it before a
 debrief or trends review; it lives outside this public repo).
@@ -143,7 +143,7 @@ never from memory of past entries:
   so plainly.
 
 ## Dependencies
-- notion (bin/notion-api) — all Notion reads/writes go through it; never reimplement auth
+- notion (~/workspace/custom-connectors/custom.legacy-notion/bin/notion-api) — all Notion reads/writes go through it; never reimplement auth
 - record-learning (bin/record-learning) — learning loop
 
 ## Learning loop

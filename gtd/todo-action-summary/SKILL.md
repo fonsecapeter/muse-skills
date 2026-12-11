@@ -12,7 +12,7 @@ Read-only.
    `title`, `project`, `priority`, `due`, `created`, `days_overdue`, sorted
    P1-first. If `notion_ok` is false, say the check couldn't reach Notion and
    stop.
-   - For anything Notion, `bin/todo-summary` calls the `bin/notion-api`
+   - For anything Notion, `bin/todo-summary` calls the `notion-api`
      CLI named in `config.md` instead of reimplementing auth.
 2. **Present the list.** Peter has ADHD and dyslexia: bullets, white space,
    short. Group by project, one tight line per todo: title plus priority
@@ -36,7 +36,7 @@ Read-only.
   suggest adding a due date casually — only when he'd actually honor it.
 
 ## Dependencies
-- notion (bin/notion-api) — reads the TODO database via bin/todo-summary; never reimplement auth
+- notion (~/workspace/custom-connectors/custom.legacy-notion/bin/notion-api) — reads the TODO database via bin/todo-summary; never reimplement auth
 - record-learning (bin/record-learning) — learning loop
 
 ## Learning loop

@@ -5,7 +5,7 @@ block at run time — never hardcode these in scripts or prose.
 
 ```json
 {
-  "notion_api": "~/workspace/custom-skills/notion/bin/notion-api"
+  "notion_api": "~/workspace/custom-connectors/custom.legacy-notion/bin/notion-api"
 }
 ```
 
