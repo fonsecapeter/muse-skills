@@ -14,7 +14,7 @@ himself.
    `{"intake": 12, "inventory": 3, "notion_todo": 41}`. A `null` value means
    that source was unreachable — report it as unavailable and continue with
    the rest.
-   - For anything Notion, `bin/gtd-counts` calls the `bin/notion-api`
+   - For anything Notion, `bin/gtd-counts` calls the `notion-api`
      CLI named in `config.md` instead of reimplementing auth.
    - If the Tasks API is rate-limited (HTTP 429), re-run with
      `--skip-google-tasks` so the digest still goes out with the Notion count.
@@ -37,7 +37,7 @@ himself.
 - Plain language only. No command names, no IDs, no raw JSON in the reply.
 
 ## Dependencies
-- notion (bin/notion-api) — reads the TODO database via bin/gtd-counts; never reimplement auth
+- notion (~/workspace/custom-connectors/custom.legacy-notion/bin/notion-api) — reads the TODO database via bin/gtd-counts; never reimplement auth
 - record-learning (bin/record-learning) — learning loop
 
 ## Learning loop

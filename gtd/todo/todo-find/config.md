@@ -5,7 +5,7 @@ block at run time — never hardcode these in scripts or prose.
 
 ```json
 {
-  "notion_api": "~/workspace/custom-skills/notion/bin/notion-api",
+  "notion_api": "~/workspace/custom-connectors/custom.legacy-notion/bin/notion-api",
   "todo_database_id": "8ca2abf0828642019c4747d69eb65a71",
   "todo_actions_url": "https://www.notion.so/8ca2abf0828642019c4747d69eb65a71"
 }

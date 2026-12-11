@@ -10,33 +10,38 @@ Peter's Notion workspace: TODO database + Projects. Two access paths exist —
 use the right one (see "Which path" below).
 
 ## Which path to use
+The CLIs live in the legacy-notion connector
+(`~/workspace/custom-connectors/custom.legacy-notion/bin/`), next to the
+credential they use; this skill is the model and the two-path rule.
+
 - **Cron scripts** (gtd-counts, due-todos, todo-summary):
-  `bin/notion-api` — the custom REST integration. It has no usage caps and
+  `notion-api` — the custom REST integration. It has no usage caps and
   is what the morning crons depend on. These stay on it unless Peter
   says otherwise.
 - **Interactive / agentic work** (searching, reading pages, one-off lookups):
-  `bin/notion-query` — the official Notion connector (MCP). Better for
-  exploration, but its `query_data_sources` operation is usage-capped by
-  Notion and the cap is easy to hit (~10 queries exhausted it on
-  2026-09-29). Search and fetch are not capped.
+  `notion-query` — the official Notion connector (MCP). Better for
+  exploration, but its query operation draws on a shared workspace
+  allowance that is easy to exhaust (11 queries on 2026-12-10, then
+  capped for about an hour; rows mode shares the allowance, view mode
+  is exempt). Search and fetch are not capped.
 
 ## Tooling
-`bin/notion-api` (custom REST; other skills' CLIs call this, never reimplement):
-`bin/notion-query` (official MCP; SQL over collection URLs):
+`notion-api` (custom REST; other skills' CLIs call this, never reimplement):
+`notion-query` (official MCP; SQL over collection URLs):
 
 ```sh
-bin/notion-api GET /users/me                      # auth check
-bin/notion-api GET /databases/<database_id>       # schema
-bin/notion-api POST /databases/<database_id>/query \
+~/workspace/custom-connectors/custom.legacy-notion/bin/notion-api GET /users/me                      # auth check
+~/workspace/custom-connectors/custom.legacy-notion/bin/notion-api GET /databases/<database_id>       # schema
+~/workspace/custom-connectors/custom.legacy-notion/bin/notion-api POST /databases/<database_id>/query \
   --data '{"filter":{"property":"Status","status":{"does_not_equal":"Done"}},"page_size":100}'
 ```
 
 ```sh
-bin/notion-query <database-id | collection-url> "<sql>"
-# e.g. bin/notion-query 8ca2abf0828642019c4747d69eb65a71 \
+~/workspace/custom-connectors/custom.legacy-notion/bin/notion-query <database-id | collection-url> "<sql>"
+# e.g. notion-query 8ca2abf0828642019c4747d69eb65a71 \
 #   'SELECT Task, Status FROM "{collection}" WHERE Status = '"'"'TODO'"'"' LIMIT 10'
 # {collection} is replaced with the resolved collection URL. Database UUIDs
-# are resolved via notion-fetch and cached in bin/.collection-cache.json.
+# are resolved via notion-fetch and cached beside the CLI.
 # For search/fetch/one-off reads, `notion-cli` (see /opt/hatch/skills/notion/SKILL.md)
 # can also be used directly.
 ```

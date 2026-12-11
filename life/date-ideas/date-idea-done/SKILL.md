@@ -10,7 +10,8 @@ Marks a date idea done in the "Date Ideas" database in Notion
 row's **Status** becomes `Done` and its **Went** date is set to the
 day they went; the row stays in the database. Machine values live
 in `config.json`, which the CLI parses directly: the database id
-and the path to the notion skill's `bin/notion-api`. All Notion
+and the path to the legacy-notion connector's `notion-api` CLI.
+All Notion
 access defers to that CLI. Saving a new idea is the
 date-idea-save skill's job.
 
@@ -24,7 +25,7 @@ date-idea-save skill's job.
 2. Report back with the idea's name, one line.
 
 ## Dependencies
-- notion (bin/notion-api) — all Notion reads/writes go through it; never reimplement auth
+- notion (~/workspace/custom-connectors/custom.legacy-notion/bin/notion-api) — all Notion reads/writes go through it; never reimplement auth
 - record-learning (bin/record-learning) — learning loop
 
 ## Learning loop

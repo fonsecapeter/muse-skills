@@ -9,7 +9,7 @@ Machine values for `bin/jeep-maintenance`. The script reads the fenced JSON bloc
   "info_tab": "Info",
   "oil_tab": "Oil Changes",
   "other_tab": "Other",
-  "notion_api": "~/workspace/custom-skills/notion/bin/notion-api",
+  "notion_api": "~/workspace/custom-connectors/custom.legacy-notion/bin/notion-api",
   "notion_todo_database_id": "8ca2abf0828642019c4747d69eb65a71",
   "jeep_project_id": "c8cb4652-9497-4605-a8c4-2326d20ef04c",
   "closed_statuses": ["Done", "Not Doing"],

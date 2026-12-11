@@ -1,6 +1,6 @@
 {
   "database_id": "43381efc-f653-81d6-9b39-dc0fd131351d",
-  "notion_api": "~/workspace/custom-skills/notion/bin/notion-api",
+  "notion_api": "~/workspace/custom-connectors/custom.legacy-notion/bin/notion-api",
   "baseline_profile": "~/workspace/health/migraine_log.md",
   "severity_scale": "Peter's daily check-in scale: 1 great, 2 good, 3 okay, 4 rough, 5 awful; halves allowed",
   "medication_overuse_watch_days_per_month": {

@@ -28,7 +28,7 @@ and `config.md`; jeep-check and jeep-log call the CLI through here.
 - The schedule is planned through the horizon end in `config.md` (2027-12-31). Peter isn't retiring the system — it just isn't solved past 2027. The check flags once that date has passed, so the schedule gets refreshed.
 
 ## Dependencies
-- notion (~/workspace/custom-skills/notion/bin/notion-api) — the CLI reads the open Jeep todos through it; never reimplement auth
+- notion (~/workspace/custom-connectors/custom.legacy-notion/bin/notion-api) — the CLI reads the open Jeep todos through it; never reimplement auth
 - google_sheets (external, /opt/hatch/bin/hatch_gws_cli) — the CLI reads and writes the Jeep Service Log through its connector CLI
 - record-learning (bin/record-learning) — learning loop
 
