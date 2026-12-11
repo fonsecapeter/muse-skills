@@ -1,0 +1,158 @@
+#!/usr/bin/env python3
+# trends — aggregate Peter's "Migraine Log" Notion database into
+# counts for a trends review: frequency by month, trigger and
+# prodrome counts, aura split, pain location/quality, symptoms,
+# onset timing, 2-hour treatment response, functional impact,
+# postdrome, average peak severity / duration / sleep / aura
+# minutes / prodrome lead, acute-treatment days per month (the
+# medication-overuse watch), and the treatment / what-helped
+# notes verbatim. Counting is deterministic; interpretation lives
+# in SKILL.md. Prints JSON. Fails loudly on any API failure.
+import collections
+import json
+import os
+import subprocess
+import sys
+
+SKILL_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+try:
+    cfg = json.load(open(os.path.join(SKILL_DIR, "config.json")))
+except Exception as e:
+    print(f"trends: cannot load config.json: {e}", file=sys.stderr)
+    sys.exit(1)
+API = os.path.expanduser(cfg["notion_api"])
+DB_ID = cfg["database_id"]
+
+
+def fail(msg):
+    print(f"trends: {msg}", file=sys.stderr)
+    sys.exit(1)
+
+
+def notion(method, path, data=None):
+    args = [API, method, path]
+    if data is not None:
+        args += ["--data", json.dumps(data)]
+    r = subprocess.run(args, capture_output=True, text=True)
+    if r.returncode != 0:
+        fail(f"notion-api failed: {method} {path}: {r.stderr.strip()[:300]}")
+    try:
+        body = json.loads(r.stdout)
+    except Exception:
+        fail(f"unparseable response: {r.stdout[:200]}")
+    if body.get("object") == "error":
+        fail(f"Notion API error: {body.get('message')}")
+    return body
+
+
+def all_rows():
+    out, cursor = [], None
+    while True:
+        data = {"page_size": 100}
+        if cursor:
+            data["start_cursor"] = cursor
+        d = notion("POST", f"/databases/{DB_ID}/query", data)
+        out.extend(d.get("results", []))
+        if not d.get("has_more"):
+            return out
+        cursor = d.get("next_cursor")
+
+
+def multi_names(page, prop):
+    return [o["name"] for o in page["properties"].get(prop, {}).get("multi_select", [])]
+
+
+def select_name(page, prop):
+    return (page["properties"].get(prop, {}).get("select") or {}).get("name")
+
+
+def number(page, prop):
+    return page["properties"].get(prop, {}).get("number")
+
+
+def rich_text(page, prop):
+    return "".join(t.get("plain_text", "")
+                   for t in page["properties"].get(prop, {}).get("rich_text", []))
+
+
+def average(values):
+    return round(sum(values) / len(values), 2) if values else None
+
+
+rows = all_rows()
+episodes = []
+for row in rows:
+    p = row["properties"]
+    date = (p.get("Date", {}).get("date") or {}).get("start")
+    episodes.append({
+        "date": date,
+        "peak_severity": p.get("Peak severity", {}).get("number"),
+        "duration_hours": p.get("Duration hours", {}).get("number"),
+        "aura": select_name(row, "Aura"),
+        "aura_minutes": number(row, "Aura minutes"),
+        "prodrome": multi_names(row, "Prodrome"),
+        "prodrome_lead_hours": number(row, "Prodrome lead hours"),
+        "triggers": multi_names(row, "Triggers"),
+        "sleep_hours_prior_night": number(row, "Sleep hours prior night"),
+        "onset_timing": select_name(row, "Onset timing"),
+        "pain_location": multi_names(row, "Pain location"),
+        "pain_quality": multi_names(row, "Pain quality"),
+        "symptoms": multi_names(row, "Symptoms"),
+        "response_2h": select_name(row, "2h response"),
+        "functional_impact": select_name(row, "Functional impact"),
+        "postdrome": multi_names(row, "Postdrome"),
+        "treatment": rich_text(row, "Treatment"),
+        "what_helped": rich_text(row, "What helped"),
+    })
+episodes.sort(key=lambda e: e["date"] or "")
+
+
+def count_multi(key):
+    counter = collections.Counter()
+    for e in episodes:
+        counter.update(e[key])
+    return dict(counter.most_common())
+
+
+def count_single(key):
+    counter = collections.Counter(e[key] or "unrecorded" for e in episodes)
+    return dict(counter.most_common())
+
+
+def average_field(key):
+    return average([e[key] for e in episodes if e[key] is not None])
+
+
+summary = {
+    "episodes": len(episodes),
+    "date_range": [episodes[0]["date"], episodes[-1]["date"]] if episodes else None,
+    "episodes_by_month": dict(sorted(collections.Counter(
+        e["date"][:7] for e in episodes if e["date"]).items())),
+    "average_peak_severity": average(
+        [e["peak_severity"] for e in episodes if e["peak_severity"] is not None]),
+    "average_duration_hours": average(
+        [e["duration_hours"] for e in episodes if e["duration_hours"] is not None]),
+    "aura": count_single("aura"),
+    "average_aura_minutes": average_field("aura_minutes"),
+    "prodrome_counts": count_multi("prodrome"),
+    "average_prodrome_lead_hours": average_field("prodrome_lead_hours"),
+    "trigger_counts": count_multi("triggers"),
+    "average_sleep_hours_prior_night": average_field("sleep_hours_prior_night"),
+    "onset_timing_counts": count_single("onset_timing"),
+    "pain_location_counts": count_multi("pain_location"),
+    "pain_quality_counts": count_multi("pain_quality"),
+    "symptom_counts": count_multi("symptoms"),
+    "response_2h_counts": count_single("response_2h"),
+    "functional_impact_counts": count_single("functional_impact"),
+    "postdrome_counts": count_multi("postdrome"),
+    "acute_treatment_days_by_month": dict(sorted(collections.Counter(
+        e["date"][:7] for e in episodes
+        if e["date"] and e["treatment"]).items())),
+    "medication_overuse_watch_days_per_month":
+        cfg.get("medication_overuse_watch_days_per_month"),
+    "treatments": [
+        {"date": e["date"], "treatment": e["treatment"], "what_helped": e["what_helped"]}
+        for e in episodes if e["treatment"] or e["what_helped"]
+    ],
+}
+print(json.dumps(summary, indent=1))

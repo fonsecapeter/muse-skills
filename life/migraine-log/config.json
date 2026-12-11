@@ -1,0 +1,22 @@
+{
+  "database_id": "43381efc-f653-81d6-9b39-dc0fd131351d",
+  "notion_api": "~/workspace/custom-skills/notion/bin/notion-api",
+  "baseline_profile": "~/workspace/health/migraine_log.md",
+  "severity_scale": "Peter's daily check-in scale: 1 great, 2 good, 3 okay, 4 rough, 5 awful; halves allowed",
+  "medication_overuse_watch_days_per_month": {
+    "simple_analgesics_incl_nsaids": 15,
+    "triptans_ergots_opioids_combination_analgesics": 10
+  },
+  "vocabulary": {
+    "aura": ["none", "visual", "sensory", "speech", "other"],
+    "onset_timing": ["woke with it", "morning", "afternoon", "evening", "overnight"],
+    "pain_location": ["frontal", "temporal", "one-sided", "back of head", "whole head"],
+    "pain_quality": ["throbbing/pulsating", "pressure/vice-grip", "sharp/stabbing", "worse with movement", "other"],
+    "prodrome": ["thirst", "yawning", "neck stiffness", "mood change", "food craving", "fatigue", "brain fog", "frequent urination", "nausea", "light sensitivity", "other"],
+    "symptoms": ["nausea", "vomiting", "light sensitivity", "sound sensitivity", "smell sensitivity", "brain fog", "dizziness", "other"],
+    "triggers": ["sleep change", "illness", "stress", "stress let-down", "alcohol", "caffeine change", "skipped meal", "dehydration", "weather", "screen time", "bright light", "strong smells", "other"],
+    "response_2h": ["pain-free at 2h", "relief at 2h (mild/none)", "partial relief", "no relief", "pain-free then recurrence <24h"],
+    "functional_impact": ["functioned", "reduced activity", "missed work/plans", "in bed / dark room"],
+    "postdrome": ["fatigue", "brain fog", "mood change", "neck stiffness", "light sensitivity", "none", "other"]
+  }
+}

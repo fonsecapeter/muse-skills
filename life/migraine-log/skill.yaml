@@ -1,0 +1,10 @@
+name: migraine_log
+title: Migraine Log
+description: 'Log a migraine episode and review migraine trends'
+include_in_prompt: true
+availability:
+  confidential_vm: true
+  needs_speech: false
+skill_improvement:
+  managed: true
+  needs_review: true
