@@ -114,6 +114,18 @@ the renewal:
 - Declarations packet: `policy_declarations_2026_02_25.pdf` in the
   Drive Vet folder.
 
+## Filing-window check
+
+Read the claims sheet (spreadsheet id, tab, and columns in this
+skill's config). For every row with status `todo`, the filing
+deadline is treatment_date plus the filing window in Plan
+knowledge (`filing_deadline_months` in config). Skip any row whose
+notes mark it as not fileable. If a fileable `todo` row is within
+60 days of its deadline or past it, message Peter listing each
+one — invoice id, treatment date, deadline, days remaining — and
+offer to set up a phone filing session (simi-file-claim). If
+nothing is close, send nothing.
+
 ## Judgment calls (the model's part)
 
 - **Classification (`what` column).** Map line items to Peter's

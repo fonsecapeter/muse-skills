@@ -43,6 +43,30 @@ A claim is fileable when all of these hold:
   (simi-claims, Plan knowledge)
 - its notes do not say no valid claim exists
 
+## Filing-queue ask
+
+The scheduled check that asks Peter whether to start a filing
+session. The ask is the whole job — never start a browser session
+or file anything in it; Peter's yes in chat is what starts a
+session.
+
+1. Read the claims sheet (spreadsheet id, tab, and columns in the
+   simi-claims config). Collect the `todo` rows, and separately
+   note any `doing` rows.
+2. List `invoices/todo` (folder id in the simi-claims config) and
+   keep the `todo` rows that are fileable (Trigger, above) — the
+   invoice PDF name follows the config `filename_pattern`.
+3. If no `todo` rows qualify and no rows are in `doing`, end
+   silently — no message to Peter.
+4. Otherwise message Peter: how many claims are staged and ready
+   to file, each listed briefly (invoice #, treatment date,
+   amount), any `doing` rows named as an interrupted filing the
+   session will resume first, and what a session needs from him —
+   the Muse app open (at least backgrounded) on his phone for the
+   whole session, plus one emailed sign-in code read in chat. Ask
+   whether to start filing now, with tappable options "Yes, start
+   filing" and "Not now".
+
 ## Steps
 
 1. Gather the batch: the fileable `todo` rows, plus any rows left
