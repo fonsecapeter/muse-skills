@@ -5,7 +5,7 @@ these in prose.
 
 ```json
 {
-  "notion_api": "~/workspace/custom-skills/notion/bin/notion-api",
+  "notion_api": "~/workspace/custom-connectors/custom.legacy-notion/bin/notion-api",
   "todo_database_id": "8ca2abf0828642019c4747d69eb65a71",
   "projects_database_id": "db1d8746-4de1-4cd9-9cf6-9c44accbfa89"
 }

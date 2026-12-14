@@ -7,7 +7,7 @@ description: "Update an existing TODO"
 
 Updating existing todos in Peter's TODO database: closing, parking,
 adding info. The notion skill owns the API mechanics; all Notion
-access defers to its `bin/notion-api`.
+access defers to the legacy-notion connector's `notion-api` CLI.
 
 System map: `~/workspace/custom-skills/SYSTEM.md` — how Peter's
 capture → todos → digests → completions system fits together, and
@@ -62,7 +62,7 @@ because as fine print in the notion skill it missed twice
   reads it at run time.
 
 ## Dependencies
-- notion (bin/notion-api) — all Notion reads/writes go through it; never reimplement auth
+- notion (~/workspace/custom-connectors/custom.legacy-notion/bin/notion-api) — all Notion reads/writes go through it; never reimplement auth
 - todo-find (bin/find-todo) — locating the todo a completion or update belongs to
 - todo-file (SKILL.md) — the body-writing rules for edits to existing bodies
 - jeep-log (~/workspace/custom-skills/jeep-log) — Jeep-project completions that are work on the Jeep are logged to the Jeep Service Log through it

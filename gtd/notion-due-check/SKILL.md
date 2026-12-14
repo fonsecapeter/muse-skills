@@ -36,7 +36,7 @@
 
 ## Dependencies
 
-- notion (bin/notion-api) — reads the TODO database via bin/due-todos; never reimplement auth
+- notion (~/workspace/custom-connectors/custom.legacy-notion/bin/notion-api) — reads the TODO database via bin/due-todos; never reimplement auth
 
 - record-learning (bin/record-learning) — learning loop
 

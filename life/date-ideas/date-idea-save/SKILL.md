@@ -9,8 +9,8 @@ Saves a new date idea for Peter and Neha as a row in the "Date Ideas"
 database in Notion (under "Neha Stuff", modeled on the TODO
 database). Machine values live in `config.json`, which the CLI
 parses directly: the database id, the default Type, and the path to
-the notion skill's `bin/notion-api`, which all Notion access defers
-to. Marking an idea done is the date-idea-done skill's job.
+the legacy-notion connector's `notion-api` CLI, which all Notion
+access defers to. Marking an idea done is the date-idea-done skill's job.
 
 ## The row
 
@@ -41,7 +41,7 @@ to. Marking an idea done is the date-idea-done skill's job.
 2. Report back with the name and type, one line.
 
 ## Dependencies
-- notion (bin/notion-api) — all Notion reads/writes go through it; never reimplement auth
+- notion (~/workspace/custom-connectors/custom.legacy-notion/bin/notion-api) — all Notion reads/writes go through it; never reimplement auth
 - record-learning (bin/record-learning) — learning loop
 
 ## Learning loop

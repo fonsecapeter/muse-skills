@@ -186,7 +186,8 @@ substitute for following the conventions.
   cross-refs).
 - **Skills defer to each other through their CLIs.** If a skill needs
   another service, it calls that skill's CLI instead of reimplementing
-  auth or requests (e.g. gtd-weekly-review → notion's `bin/notion-api`).
+  auth or requests (e.g. gtd-review → the legacy-notion connector's
+  `notion-api`).
 
 ## Learning loop
 

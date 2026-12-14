@@ -35,7 +35,7 @@ in its SKILL.md, one line per dependency, in this exact format:
 - `<skill-name>` is the skill's canonical name: the directory name
   under `~/workspace/custom-skills/` (any legacy `local-` prefix
   stripped) — or an external name like `google_calendar`.
-- `<cli-path>` is like `bin/notion-api`, or starts with `external` for
+- `<cli-path>` is like `bin/gtd-counts`, or starts with `external` for
   things outside the personal skills dir (a built-in skill, a wallet
   provider, the live browser).
 - A skill with no dependencies writes `- (none — <why>)`.
@@ -44,7 +44,7 @@ Example:
 
 ```
 ## Dependencies
-- notion (bin/notion-api) — reads the TODO database; never reimplement auth
+- notion (~/workspace/custom-connectors/custom.legacy-notion/bin/notion-api) — reads the TODO database; never reimplement auth
 - record-learning (bin/record-learning) — learning loop
 ```
 
