@@ -12,7 +12,8 @@ block at run time — never hardcode these in scripts or prose.
 ```
 
 Notes:
-- `notion_api` is the notion skill's CLI — this skill defers all
+- `notion_api` is the legacy-notion connector's CLI — this skill
+  defers all
   Notion access to it (declared in SKILL.md Dependencies).
 - `todo_actions_url` points at the TODO database; Peter confirmed the
   database link is fine, no specific view needed.

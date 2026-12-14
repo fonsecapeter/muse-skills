@@ -2,7 +2,8 @@
 
 How Peter's capture → commitments → follow-through system fits
 together. Maintained by Tony. The GTD skills link here so any
-session can orient before touching a todo.
+session can orient before touching a todo. Database schema and
+mechanics live in `NOTION.md` beside this file.
 
 ## The flow
 

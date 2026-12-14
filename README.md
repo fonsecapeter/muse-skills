@@ -14,7 +14,8 @@ tested in Muse Code**.
   and bucket. `bin/link-skills` links exactly what it lists, so
   unlisted folders (drafts, retired skills) never reach the live
   tree.
-- `simi/`, `gtd/`, `code/`, `life/`, `studio/` — the buckets.
+- `simi/`, `gtd/`, `code/`, `life/`, `studio/`, `utils/` — the
+  buckets.
 - `SYSTEM.md` — how the buckets fit together. Each bucket's
   internals live with the bucket (e.g. `gtd/SYSTEM.md` is the GTD
   system map).
