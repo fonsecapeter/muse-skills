@@ -26,7 +26,10 @@ access defers to. Marking an idea done is the date-idea-done skill's job.
 - **Status** starts at `TODO`.
 - **Icon** (page icon): one emoji that fits the idea, in the spirit
   of the existing rows: 🐋 whale watching tour, ♨️ piedmont springs
-  spa, 🍷 hess. Pick the most specific one that reads at a glance.
+  spa, 🍷 hess. Pick the most specific one that reads at a glance,
+  and stick to long-established emoji: Notion's API rejects newer
+  ones as page icons (🪻 hyacinth failed twice on 2026-12-17;
+  💜 worked).
 
 ## Save
 
