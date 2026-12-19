@@ -33,6 +33,11 @@ access defers to. Marking an idea done is the date-idea-done skill's job.
 
 ## Save
 
+- Save only ideas Peter has named. When he says to save a number of
+  hotels or places without naming them, ask which ones before
+  writing any rows, even when recent conversation suggests
+  candidates.
+
 1. Choose an emoji for the idea, then run
    `bin/add-idea "<name>" "<url>" --emoji "<emoji>"` in this skill's
    directory, with `--type "<Type>"` when the default does not fit

@@ -9,6 +9,7 @@ the email-management skill (see Dependencies). This skill is the voice.
 - Plain and direct, first person. Write the way Peter talks.
 - Use contractions.
 - Short sentences, one idea each.
+- No em dashes or semicolons anywhere.
 - Cut institutional phrasing. "Dear Visa Office", "I am writing to
   inquire", "Could you please advise", and "Thank you for any update
   you can share" all read as someone else.
@@ -16,7 +17,8 @@ the email-management skill (see Dependencies). This skill is the voice.
 ## Open
 
 - Greet with "Hello,".
-- State the situation in a sentence or two, in plain words.
+- The first line is one sentence, stating the situation in plain
+  words.
 - Put the ask as its own short question: "Will it be ready in time?"
   "Is there anything else you need from us?"
 
@@ -25,7 +27,10 @@ the email-management skill (see Dependencies). This skill is the voice.
 - Greet with "Hi," instead of "Hello,".
 - Keep it super short: minimal context, just the ask.
 - Don't restate the vendor's own policies back to them.
-- No em dashes.
+- When Peter is happy to pay a fee, frame it as a heads-up: he is
+  bringing the thing and will pay. Not asking permission, and not
+  requesting a special room or arrangement. The identifying info
+  goes after that line.
 
 ## People, dates, numbers
 
@@ -45,9 +50,9 @@ the email-management skill (see Dependencies). This skill is the voice.
 
 ## Subject and close
 
-- The subject says the thing, short: "Status of visa application"
-  plus the number. No category label up front ("Status
-  inquiry — ...").
+- The subject says the thing, short: "Status of visa application".
+  No date and no confirmation or reference number in the subject.
+  Those go in the body. No category label up front.
 - Close warm and brief: "Thanks in advance for any help!"
 - Sign off "-- Peter". First name only.
 
