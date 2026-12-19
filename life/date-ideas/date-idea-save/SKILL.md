@@ -26,9 +26,17 @@ access defers to. Marking an idea done is the date-idea-done skill's job.
 - **Status** starts at `TODO`.
 - **Icon** (page icon): one emoji that fits the idea, in the spirit
   of the existing rows: 🐋 whale watching tour, ♨️ piedmont springs
-  spa, 🍷 hess. Pick the most specific one that reads at a glance.
+  spa, 🍷 hess. Pick the most specific one that reads at a glance,
+  and stick to long-established emoji: Notion's API rejects newer
+  ones as page icons (🪻 hyacinth failed twice on 2026-12-17;
+  💜 worked).
 
 ## Save
+
+- Save only ideas Peter has named. When he says to save a number of
+  hotels or places without naming them, ask which ones before
+  writing any rows, even when recent conversation suggests
+  candidates.
 
 1. Choose an emoji for the idea, then run
    `bin/add-idea "<name>" "<url>" --emoji "<emoji>"` in this skill's
