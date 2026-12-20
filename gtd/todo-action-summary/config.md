@@ -6,7 +6,7 @@ Machine values for `bin/todo-summary`. The script reads the fenced JSON block.
 {
   "notion_api": "~/workspace/custom-connectors/custom.legacy-notion/bin/notion-api",
   "notion_todo_database_id": "8ca2abf0828642019c4747d69eb65a71",
-  "closed_statuses": ["Done", "Not Doing"],
+  "closed_statuses": ["Done", "Not Doing", "Parked"],
   "notion_actions_view_url": "https://www.notion.so/8ca2abf0828642019c4747d69eb65a71",
   "timezone": "America/Los_Angeles",
   "stale_days": 30

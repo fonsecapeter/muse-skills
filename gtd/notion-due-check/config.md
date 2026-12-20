@@ -9,7 +9,7 @@ Machine values for `bin/due-todos`. The script reads the fenced JSON block.
   "notion_actions_view_url": "https://www.notion.so/8ca2abf0828642019c4747d69eb65a71",
   "timezone": "America/Los_Angeles",
   "lookahead_days": 3,
-  "closed_statuses": ["Done", "Not Doing"]
+  "closed_statuses": ["Done", "Not Doing", "Parked"]
 }
 ```
 
