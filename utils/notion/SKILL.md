@@ -51,6 +51,12 @@ credential they use; this skill is the model and the two-path rule.
 ## Operating Rules
 1. Read-only by default — only write when Peter explicitly asks.
 2. Requests go to api.notion.com only.
+3. Workspace membership does not prove page-level access. Before
+   saying sharing is set right, verify recipient-side visibility of
+   the specific page or database; when the API does not expose page
+   permissions, say page permissions are unverified. Share the
+   narrowest page or database, not a parent that may contain pages
+   not meant for the recipient.
 
 ## Dependencies
 - record-learning (bin/record-learning) — learning loop
