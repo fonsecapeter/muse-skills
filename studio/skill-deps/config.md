@@ -8,8 +8,11 @@ Machine values live in the fenced block below; `bin/map` reads them from here.
 # stripping a leading local-/local_ prefix.
 skills_dirs:
   - ~/workspace/custom-skills
-# Directories that are not standalone skills (note folders, amendments).
+# Directories that are not personal skills in the repo roster
+# (note folders, amendments, system-provided skills).
 exclude_dirs:
   - recovered-skill-notes
   - local_outbound_call_preflight
+  - muse_games
+  - muse_games_musegame
 ```

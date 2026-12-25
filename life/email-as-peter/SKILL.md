@@ -26,7 +26,17 @@ the email-management skill (see Dependencies). This skill is the voice.
 
 - Greet with "Hi," instead of "Hello,".
 - Keep it super short: minimal context, just the ask.
+- A check-in is one sentence after the greeting, with the tracking
+  or reference id in that sentence. When the vendor sent the last
+  message, the sentence starts with thanks.
 - Don't restate the vendor's own policies back to them.
+- Follow-ups are true in-thread replies — proper
+  In-Reply-To/References headers and, in Gmail, the original
+  threadId — so the context (occasion, deadline, prior promises)
+  does not need re-explaining. A new message with a matching subject
+  is not a reply. Keep the ask conditional and warm — tracking info
+  if available, confirm it arrives in time — not a fresh, blunter
+  new email.
 - When Peter is happy to pay a fee, frame it as a heads-up: he is
   bringing the thing and will pay. Not asking permission, and not
   requesting a special room or arrangement. The identifying info
@@ -55,6 +65,16 @@ the email-management skill (see Dependencies). This skill is the voice.
   Those go in the body. No category label up front.
 - Close warm and brief: "Thanks in advance for any help!"
 - Sign off "-- Peter". First name only.
+
+## Before sending
+
+- An edit to a draft is not approval to send the revised version
+  unseen. Show Peter the exact final text and get a send go on
+  that version.
+- Before sending a follow-up, verify the send will land as a true
+  in-thread reply (threadId plus In-Reply-To/References headers).
+  If the tool would create a new thread instead, tell Peter first
+  and hold the send.
 
 ## Dependencies
 
