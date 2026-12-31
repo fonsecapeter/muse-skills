@@ -64,7 +64,8 @@ def main():
     closed = cfg.get("closed_statuses", ["Done", "Not Doing"])
     today = datetime.datetime.now(ZoneInfo(cfg["timezone"])).date()
 
-    out = {"as_of": today.isoformat(), "notion_ok": True, "todos": []}
+    out = {"as_of": today.isoformat(), "notion_ok": True, "todos": [],
+           "parked_count": 0, "parked_with_due": []}
     try:
         schema = notion("GET", f"/databases/{todo_db}")
         PROJECTS_DB = schema["properties"]["Project"]["relation"]["database_id"]
@@ -104,6 +105,21 @@ def main():
                 "due": due, "created": created, "days_overdue": days_overdue,
             })
 
+        parked_payload = {"filter": {"property": "Status", "status": {"equals": "Parked"}}, "page_size": 100}
+        while True:
+            resp = notion("POST", f"/databases/{todo_db}/query", parked_payload)
+            for p in resp.get("results", []):
+                out["parked_count"] += 1
+                props = p["properties"]
+                due_raw = (props["Due"]["date"] or {}).get("start", "")
+                if due_raw:
+                    out["parked_with_due"].append({
+                        "title": "".join(x["plain_text"] for x in props["Task"]["title"]),
+                        "due": due_raw[:10], "url": p.get("url")})
+            if not resp.get("has_more"):
+                break
+            parked_payload["start_cursor"] = resp["next_cursor"]
+
         out["todos"].sort(key=lambda t: (
             PRIORITY_RANK.get(t["priority"], 3),
             t["due"] or "9999-12-31",
@@ -111,7 +127,8 @@ def main():
         ))
     except Exception as e:  # noqa: BLE001 - report, don't crash the cron
         out = {"as_of": today.isoformat(), "notion_ok": False,
-               "todos": [], "error": str(e)[:200]}
+               "todos": [], "parked_count": 0, "parked_with_due": [],
+               "error": str(e)[:200]}
 
     print(json.dumps(out))
 

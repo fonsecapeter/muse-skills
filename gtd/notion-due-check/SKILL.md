@@ -10,7 +10,7 @@
 
 - Due dates come from the script; don't recompute them in prose.
 
-- Filter out the closed statuses listed in `config.md` — completion is a `Status` select, not a Done checkbox.
+- Filter out the closed statuses listed in `config.md` — Parked is not closed for deadlines: parked todos with due dates still flag — completion is a `Status` select, not a Done checkbox.
 
 - Adjust the due-soon window in `config.md` when the digest surfaces items too early or too late, rather than editing the script.
 
