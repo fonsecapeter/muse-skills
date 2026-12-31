@@ -8,7 +8,7 @@ Read-only.
 ## Steps
 
 1. **The list.** Run `bin/todo-summary` in this skill's directory.
-   It reads its values from `config.md` and prints JSON with every open todo:
+   It reads its values from `config.md` and prints JSON with every open todo, plus `parked_count` and `parked_with_due`. Report counts as "x open, y parked" — parked never counts as open, but parked deadlines still flag:
    `title`, `project`, `priority`, `due`, `created`, `days_overdue`, sorted
    P1-first. If `notion_ok` is false, say the check couldn't reach Notion and
    stop.
