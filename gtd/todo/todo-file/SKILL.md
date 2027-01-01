@@ -75,6 +75,10 @@ when it edits an existing body:
 - **Colon separator in checklist items.** When an item carries a
   detail, join them with a colon (`item: detail`), never an em
   dash. Applies when patching existing items too.
+- **No verification checkboxes for settled things.** Don't add or
+  keep a checkbox to verify a cancelled payment, something already
+  done, or anything true by construction — remove it instead of
+  verifying it. When there is nothing to do, there is no checkbox.
 
 ## Tooling
 
