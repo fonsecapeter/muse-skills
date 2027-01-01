@@ -34,9 +34,9 @@ projects whether woodwork, ceramic, or painting:
   one item, across all domains.
 - **type**: the discriminator — `food`, `battery`, `household`,
   `care`, `other`, extended as domains appear.
-- **product**, **brand**, **product_id**: the exact thing he
-  likes, on a domain's platform. Empty is a valid state: an
-  unspec'd item is picked fresh at order time, by preference.
+- **product**, **brand**, **product_id**, **url**: the exact thing he
+  likes, on a domain's platform, with its direct product
+  link. Empty is a valid state: an unspec'd item is picked fresh at order time, by preference.
 - **default_quantity**, **action** (default `ask`), **notes**.
 
 Type- and domain-specific fields live in namespaced blocks on
