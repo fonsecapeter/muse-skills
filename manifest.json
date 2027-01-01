@@ -201,6 +201,10 @@
     {
       "name": "migraine-log",
       "bucket": "life"
+    },
+    {
+      "name": "studio-log",
+      "bucket": "studio"
     }
   ]
 }

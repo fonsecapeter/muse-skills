@@ -1,0 +1,10 @@
+name: studio_log
+title: Studio Log
+description: Log a paper studio log page
+include_in_prompt: true
+availability:
+  confidential_vm: true
+  needs_speech: false
+skill_improvement:
+  managed: true
+  needs_review: true
