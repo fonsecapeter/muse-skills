@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
 # studio-log — deterministic parts of logging a paper studio-log
 # page: store the original photo, crop a drawing out of it, and
-# append transcribed blocks (with inline drawing images) to the
-# flat Studio Log Notion page. Transcription is the agent's job;
+# insert transcribed blocks (with inline drawing images) into
+# the flat Studio Log Notion page: days newest first, entries
+# within a day oldest first. Transcription is the agent's job;
 # this CLI only moves files and blocks.
 # Usage:
 #   bin/studio-log store <photo> <yyyy-mm-dd>
@@ -12,7 +13,8 @@
 #       crop that pixel box to crops/<stem>_drawing_NN.jpg,
 #       print the crop path
 #   bin/studio-log append <blocks.json>
-#       append blocks to the Notion page in config.md. Blocks
+#       insert blocks into the Notion page in config.md: days
+#       newest first, entries within a day oldest first. Blocks
 #       JSON: [{"type": "heading_2"|"heading_3"|"paragraph"|
 #       "bulleted_list_item"|"to_do", "text": "...",
 #       "checked": false}, {"type": "image", "file": "<path>"}]
@@ -168,9 +170,27 @@ def cmd_append(args):
     if not isinstance(blocks, list) or not blocks:
         fail("blocks json must be a non-empty list")
     page_id = config()["notion_page_id"]
-    before = len(notion("GET", f"/blocks/{page_id}/children")["results"])
+    existing = notion("GET", f"/blocks/{page_id}/children")["results"]
+    before = len(existing)
+    # Days newest first, entries within a day oldest first: insert
+    # after the last block of the same or a newer date, which is
+    # the block just before the first older date heading.
+    date = blocks[0].get("text", "") if blocks[0].get("type") == "heading_2" else ""
+    position = {"type": "end"}
+    if re.fullmatch(r"\d{4}-\d{2}-\d{2}", date):
+        for i, block in enumerate(existing):
+            if block["type"] != "heading_2":
+                continue
+            heading = "".join(t.get("plain_text", "") for t in
+                              block["heading_2"].get("rich_text", []))
+            if re.fullmatch(r"\d{4}-\d{2}-\d{2}", heading) and heading < date:
+                position = ({"type": "start"} if i == 0 else
+                            {"type": "after_block",
+                             "after_block": {"id": existing[i - 1]["id"]}})
+                break
     notion("PATCH", f"/blocks/{page_id}/children",
-           {"children": [to_notion_block(b) for b in blocks]})
+           {"children": [to_notion_block(b) for b in blocks],
+            "position": position})
     after = len(notion("GET", f"/blocks/{page_id}/children")["results"])
     if after != before + len(blocks):
         fail(f"append unverified: {before} blocks before, {after} after, "

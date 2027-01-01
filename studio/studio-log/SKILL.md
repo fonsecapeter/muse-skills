@@ -6,7 +6,8 @@ description: "Log a paper studio log page"
 # Studio Log
 
 Peter keeps a paper studio log and sends a photo of a page;
-this logs it into the flat Studio Log Notion page (config.md).
+this logs it into the flat Studio Log Notion page (config.md),
+days newest first, entries within a day oldest first.
 Trial system — keep it simple, solve for the current need.
 
 ## Logging a page
@@ -24,7 +25,8 @@ Trial system — keep it simple, solve for the current need.
 4. Transcribe the text as written — his words, his shorthand,
    typos fixed only where the meaning is unambiguous. Zoom
    into any word that is not clear rather than guessing.
-5. Write the blocks JSON and append:
+5. Write the blocks JSON and append (inserts by date: days
+   newest first, within a day oldest first):
    `bin/studio-log append <blocks.json>`. Format, in page
    order:
    - `heading_2` — the entry date (`yyyy-mm-dd`)
