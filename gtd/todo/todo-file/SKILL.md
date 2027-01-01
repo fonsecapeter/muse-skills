@@ -14,6 +14,14 @@ capture → todos → digests → completions system fits together.
 Peter processes his Google Tasks Intake into Notion himself — never
 move items between the two systems unless he explicitly asks.
 
+## Check the item type first
+
+Date and break ideas are not todos. Before filing, check what the
+item is: a place to go or thing to do with Neha belongs in Date
+Ideas via the date-idea-save skill, never in the TODO database.
+If one was filed as a todo anyway, move it: save it in Date Ideas
+and remove the todo, rather than leaving it in the wrong place.
+
 ## Check for an existing todo first
 
 When Peter asks to save or file a todo, scan the open todos
@@ -64,6 +72,13 @@ when it edits an existing body:
 - **Order is execution order.** Verify the checklist is in the exact
   order Peter will perform the work before saving — a correct list in
   the wrong order is still wrong.
+- **Colon separator in checklist items.** When an item carries a
+  detail, join them with a colon (`item: detail`), never an em
+  dash. Applies when patching existing items too.
+- **No verification checkboxes for settled things.** Don't add or
+  keep a checkbox to verify a cancelled payment, something already
+  done, or anything true by construction — remove it instead of
+  verifying it. When there is nothing to do, there is no checkbox.
 
 ## Tooling
 
@@ -73,6 +88,7 @@ when it edits an existing body:
 ## Dependencies
 - notion (~/workspace/custom-connectors/custom.legacy-notion/bin/notion-api) — all Notion reads/writes go through it; never reimplement auth
 - todo-find (bin/find-todo) — the pre-creation scan for duplicates, parents, and dependencies
+- date-idea-save (bin/add-idea) — date and break ideas go to Date Ideas, not TODOs
 - record-learning (bin/record-learning) — learning loop
 
 ## Learning loop

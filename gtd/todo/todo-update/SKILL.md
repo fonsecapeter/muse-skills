@@ -46,6 +46,9 @@ because as fine print in the notion skill it missed twice
 
 - **Park / revive:** set Status to Parked, or back to TODO when he
   revives it.
+- **Kill:** when Peter says "kill" a todo, set Status to Not Doing
+  — never trash or archive it. If it was trashed, restore it and
+  set Not Doing.
 - **Due dates:** set or move one only when he names it — a due date
   is a real commitment, never a loose plan (the rule as todo-file
   states it for new todos).

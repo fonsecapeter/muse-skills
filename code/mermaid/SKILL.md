@@ -32,6 +32,10 @@ widget HTML shell; the agent presents it with `widget.create`.
 
 ## Operating Rules
 
+- **WhatsApp can't render these widgets.** In a WhatsApp chat, send
+  the plain-text version of the diagram instead, or ask to move to
+  the Muse app; render the diagram widget in main chat when Peter
+  asks there.
 - `theme: base` with comfortable node/rank spacing (set in `bin/render`,
   not per diagram).
 - Style semantic classes with `classDef` (e.g. dashed for externals),
