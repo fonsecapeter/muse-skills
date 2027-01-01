@@ -9,7 +9,7 @@
 #   bin/inventory items              the item catalog, as JSON
 #   bin/inventory resolve "<term>"   the one catalog item a term names
 #   bin/inventory learn "<name>" [--type T] [--kitchen-group G]
-#                    [--product P] [--brand B] [--shorthand S]
+#                    [--product P] [--brand B] [--shorthand S] [--url U]
 #                    [--quantity Q] [--notes N]
 #                                    create or update a catalog item
 # Completion is fulfillment-gated by the calling skill: this CLI
@@ -133,12 +133,12 @@ def cmd_learn(args):
     if item is None:
         item = {"id": slug_id(args.name), "name": args.name,
                 "type": args.type or "other", "shorthand": "",
-                "aliases": [], "product": "", "brand": "",
+                "aliases": [], "product": "", "brand": "", "url": "",
                 "default_quantity": 1, "action": "ask", "notes": ""}
         items.append(item)
     elif args.type:
         item["type"] = args.type
-    for field in ("product", "brand", "shorthand", "notes"):
+    for field in ("product", "brand", "shorthand", "notes", "url"):
         value = getattr(args, field)
         if value is not None:
             item[field] = value
@@ -195,6 +195,7 @@ def main():
     p_learn.add_argument("--shorthand")
     p_learn.add_argument("--quantity", type=int)
     p_learn.add_argument("--notes")
+    p_learn.add_argument("--url")
     args = parser.parse_args()
     {"list": cmd_list, "complete": cmd_complete, "items": cmd_items,
      "resolve": cmd_resolve, "learn": cmd_learn}[args.command](args)
