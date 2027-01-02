@@ -18,6 +18,16 @@ alike. It lives in one place only: read it there, never copy it.
   through the studio1way repo like any other change there, drafted
   in chat first when he asks.
 
+## Scripts
+
+- Scripts self-document via `--help`, not a usage comment at the top
+  of the file. `--help` is the public surface, like a public
+  docstring: what it does, usage, arguments, output, failure
+  behavior. Using a script never requires reading it; drop into the
+  code only for nuanced needs.
+- Comments inside a script are internal: more room for detail, still
+  concise, never over-commented.
+
 ## Commits
 
 - Commits Tony makes carry a `Co-authored-by: Tony (Muse)

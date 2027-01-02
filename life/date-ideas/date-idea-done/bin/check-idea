@@ -1,12 +1,25 @@
 #!/usr/bin/env python3
-# check-idea — mark one date idea done in Peter's "Date Ideas"
-# Notion database: Status -> Done, Went -> today (America/Los_Angeles).
-# Usage: bin/check-idea "<name fragment>"
-# Re-reads the row to verify. Fails loudly (stderr + non-zero exit)
-# on zero or multiple matches, or if verification disagrees.
 import json, os, subprocess, sys
 from datetime import datetime
 from zoneinfo import ZoneInfo
+
+HELP = """\
+usage: bin/check-idea "<name fragment>"
+
+Mark one date idea done in Peter's "Date Ideas" Notion database:
+Status -> Done, Went -> today (America/Los_Angeles). The fragment is
+a case-insensitive substring of the idea's name and must match exactly
+one row. The row is re-read to verify before success is printed.
+
+Prints JSON: {"done", "row_id", "status", "went", "verified"}.
+
+Fails loudly (stderr + exit 1) on the wrong number of arguments,
+zero or multiple matches, any config or Notion failure, or if
+verification disagrees."""
+
+if len(sys.argv) > 1 and sys.argv[1] in ("-h", "--help"):
+    print(HELP)
+    sys.exit(0)
 
 SKILL_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 try:

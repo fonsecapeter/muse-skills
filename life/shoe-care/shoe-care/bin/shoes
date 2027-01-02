@@ -1,17 +1,4 @@
 #!/usr/bin/env python3
-# shoes — read Peter's local pair registry and resolve a
-# pair (or an Inventory item naming one) to the care products
-# it takes. The care products themselves are items in the
-# inventory skill's catalog, read through its CLI; the registry
-# holds only pairs, whose care slots reference catalog item ids.
-# Usage:
-#   bin/shoes list               pairs, care slots resolved, as JSON
-#   bin/shoes resolve "<text>"   pairs named in the text,
-#                                with their care slots resolved
-#                                to care specs
-# The registry lives in the local config named in config.json
-# (outside the repo). This CLI never orders anything. Fails loudly
-# (stderr + non-zero exit) on any bad config or unmatched text.
 import argparse
 import json
 import os
@@ -121,11 +108,39 @@ def cmd_resolve(args):
 
 
 def main():
-    parser = argparse.ArgumentParser(prog="shoes")
+    parser = argparse.ArgumentParser(
+        prog="shoes",
+        formatter_class=argparse.RawTextHelpFormatter,
+        description=(
+            "Read Peter's local pair registry and resolve a pair (or\n"
+            "an Inventory item naming one) to the care products it\n"
+            "takes.\n"
+            "\n"
+            "The care products themselves are items in the inventory\n"
+            "skill's catalog, read through its CLI; the registry holds\n"
+            "only pairs, whose care slots reference catalog item ids."
+        ),
+        epilog=(
+            "The registry lives in the local config named in\n"
+            "config.json (outside the repo). This CLI never orders\n"
+            "anything. Fails loudly (stderr + non-zero exit) on any\n"
+            "bad config or unmatched text."
+        ),
+    )
     sub = parser.add_subparsers(dest="command", required=True)
-    sub.add_parser("list")
-    p_resolve = sub.add_parser("resolve")
-    p_resolve.add_argument("text")
+    sub.add_parser("list", help="pairs, care slots resolved, as JSON",
+                   description="Print all pairs with their care slots "
+                               "resolved, as JSON.")
+    p_resolve = sub.add_parser(
+        "resolve",
+        help="pairs named in the text, with care slots resolved to "
+             "care specs",
+        description="Print the pairs named in the text, with their "
+                    "care slots resolved to care specs, as JSON.")
+    p_resolve.add_argument(
+        "text",
+        help="text naming a pair (or an Inventory item / care product "
+             "naming one)")
     args = parser.parse_args()
     {"list": cmd_list, "resolve": cmd_resolve}[args.command](args)
 

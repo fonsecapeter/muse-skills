@@ -6,10 +6,11 @@ description: "Order batteries for a resolved device"
 # Camera Batteries Order
 
 Order batteries for devices resolved by camera-batteries — from
-an Inventory item routed here, or Peter asking directly. Where
-to buy is deliberately not this skill's business: Peter names
-the store or route at order time, and this skill hand-waves the
-buying mechanics to that route.
+an Inventory item routed here, or Peter asking directly. Peter
+names the store or route at order time, and this skill
+hand-waves the buying mechanics to that route. When proposing a
+route, prefer Amazon or B&H; avoid Newegg and random small
+websites if possible.
 
 ## Order
 

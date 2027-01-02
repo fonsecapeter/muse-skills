@@ -1,5 +1,18 @@
 #!/bin/sh
-# Run the tooling unit tests.
 set -eu
+case "${1:-}" in
+  -h|--help)
+    cat <<'EOF'
+bin/test — run the repo tooling unit tests (tests/, via unittest discover).
+
+Usage: bin/test [unittest discover args...]
+
+Extra args pass through to `python3 -m unittest discover -s tests`,
+e.g. bin/test -v or bin/test -k link. Exits with unittest's status:
+0 when all tests pass, non-zero on any failure or error.
+EOF
+    exit 0
+    ;;
+esac
 cd "$(dirname "$0")/.."
 exec python3 -m unittest discover -s tests "$@"

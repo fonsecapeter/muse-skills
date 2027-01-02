@@ -1,15 +1,32 @@
 #!/usr/bin/env python3
-# scan-inbox — watch Gmail for Mission Pet Hospital invoices and line them
-# up for Peter: dedupe (idempotent), upload each new invoice PDF to the
-# Drive "invoices/todo" folder as invoice_yyyy_mm_dd_<invoice_id>.pdf,
-# and log a todo row in the spreadsheet. Tony files on Nationwide
-# (simi-file-claim), then marks the row submitted and moves the PDF to
-# "invoices/processed", closing it as processed when the check lands.
-# Prints a JSON report.
-# Usage: bin/scan-inbox
-# Fails loudly (stderr + non-zero exit) on any Gmail/API or parse
-# failure — a Gmail failure must never silently produce an empty report.
 import json, os, re, sys, hashlib, base64, subprocess, tempfile
+
+HELP = """\
+usage: bin/scan-inbox
+
+Watch Gmail for Mission Pet Hospital invoices and line them up for
+Peter. Takes no arguments. For each new invoice PDF (deduped by
+message id and content hash, so reruns are idempotent): upload it to
+the Drive "invoices/todo" folder as
+invoice_yyyy_mm_dd_<invoice_id>.pdf and log a todo row in the
+spreadsheet. An invoice already in the spreadsheet is reported as
+already_captured and never re-uploaded; one staged in Drive without
+a row gets its row logged. This only stages invoices — filing on
+Nationwide is simi-file-claim's job.
+
+Side effects: Drive uploads, spreadsheet rows, a local backup of
+each lined-up PDF, and the seen-message/content-hash state file.
+
+Prints a JSON report: {"lined_up", "already_captured",
+"duplicates_skipped", "filtered_out", "messages_scanned"}, plus
+"incomplete" for any invoice whose upload or row could not be
+verified. Fails loudly (stderr + exit 1) on any Gmail/API or parse
+failure — a Gmail failure must never silently produce an empty
+report."""
+
+if len(sys.argv) > 1 and sys.argv[1] in ("-h", "--help"):
+    print(HELP)
+    sys.exit(0)
 
 SKILL_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 cfg = json.loads(re.search(r'```json\n(.*?)```',

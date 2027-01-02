@@ -1,10 +1,23 @@
 #!/bin/bash
-# extract-invoice <pdf> — parse a Mission Pet Hospital invoice PDF into JSON.
-# Prints: {"invoice_number","date","total","line_items":[...],"filename"}
-# Parsing lives in bin/invoice_parse.py (unit-tested); this is the thin
-# pdftotext wrapper. Fails loudly (non-zero + stderr) on any parse miss.
 set -euo pipefail
+case "${1:-}" in
+  -h|--help)
+    cat <<'EOF'
+extract-invoice — parse a Mission Pet Hospital invoice PDF into JSON.
+
+Usage: extract-invoice <pdf>
+
+Prints JSON with keys "invoice_number", "date", "total",
+"line_items" (list of {"description", "amount"}), and "filename"
+(the canonical Drive name). Fails loudly — non-zero exit plus a
+message on stderr — if the file does not exist or any required
+field cannot be parsed.
+EOF
+    exit 0
+    ;;
+esac
 PDF="$1"
 [ -f "$PDF" ] || { echo "extract-invoice: no such file: $PDF" >&2; exit 1; }
 DIR="$(cd "$(dirname "$0")" && pwd)"
+# Parsing lives in bin/invoice_parse.py (unit-tested); thin pdftotext wrapper.
 pdftotext -layout "$PDF" - 2>/dev/null | python3 "$DIR/invoice_parse.py"

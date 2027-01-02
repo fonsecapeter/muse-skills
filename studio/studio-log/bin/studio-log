@@ -1,27 +1,4 @@
 #!/usr/bin/env python3
-# studio-log — deterministic parts of logging a paper studio-log
-# page: store the original photo, crop a drawing out of it, and
-# insert transcribed blocks (with inline drawing images) into
-# the flat Studio Log Notion page: days newest first, entries
-# within a day oldest first. Transcription is the agent's job;
-# this CLI only moves files and blocks.
-# Usage:
-#   bin/studio-log store <photo> <yyyy-mm-dd>
-#       copy photo to pages/<date>_NN.<ext> (next free NN for
-#       that date), print the stored path
-#   bin/studio-log crop <stored-page> <x0,y0,x1,y1>
-#       crop that pixel box to crops/<stem>_drawing_NN.jpg,
-#       print the crop path
-#   bin/studio-log append <blocks.json>
-#       insert blocks into the Notion page in config.md: days
-#       newest first, entries within a day oldest first. Blocks
-#       JSON: [{"type": "heading_2"|"heading_3"|"paragraph"|
-#       "bulleted_list_item"|"to_do", "text": "...",
-#       "checked": false}, {"type": "image", "file": "<path>"}]
-#       Image files are uploaded to Notion first. Verifies the
-#       append by reading the page's blocks back.
-# Config (config.md beside SKILL.md): notion_page_id, pages_dir,
-# crops_dir. Fails loudly on any bad input or API error.
 import argparse
 import json
 import os
@@ -199,16 +176,60 @@ def cmd_append(args):
 
 
 def main():
-    parser = argparse.ArgumentParser(prog="studio-log")
+    parser = argparse.ArgumentParser(
+        prog="studio-log",
+        formatter_class=argparse.RawTextHelpFormatter,
+        description=(
+            "Deterministic parts of logging a paper studio-log page:\n"
+            "store the original photo, crop a drawing out of it, and\n"
+            "insert transcribed blocks (with inline drawing images)\n"
+            "into the flat Studio Log Notion page: days newest first,\n"
+            "entries within a day oldest first. Transcription is the\n"
+            "agent's job; this CLI only moves files and blocks."
+        ),
+        epilog=(
+            "Config (config.md beside SKILL.md): notion_page_id,\n"
+            "pages_dir, crops_dir. Fails loudly on any bad input or\n"
+            "API error."
+        ),
+    )
     sub = parser.add_subparsers(dest="command", required=True)
-    p = sub.add_parser("store")
-    p.add_argument("photo")
-    p.add_argument("date")
-    p = sub.add_parser("crop")
-    p.add_argument("page")
-    p.add_argument("box")
-    p = sub.add_parser("append")
-    p.add_argument("blocks")
+    p = sub.add_parser(
+        "store", help="copy a page photo into pages_dir",
+        formatter_class=argparse.RawTextHelpFormatter,
+        description=(
+            "Copy the photo to <pages_dir>/<date>_NN.<ext> (next free\n"
+            "NN for that date) and print the stored path."
+        ))
+    p.add_argument("photo", help="photo file to store")
+    p.add_argument("date", help="page date, yyyy-mm-dd")
+    p = sub.add_parser(
+        "crop", help="crop a drawing out of a stored page",
+        formatter_class=argparse.RawTextHelpFormatter,
+        description=(
+            "Crop the pixel box to "
+            "<crops_dir>/<stem>_drawing_NN.jpg\n"
+            "and print the crop path."
+        ))
+    p.add_argument("page", help="stored page image")
+    p.add_argument("box", help="pixel box x0,y0,x1,y1")
+    p = sub.add_parser(
+        "append", help="insert transcribed blocks into the Notion page",
+        formatter_class=argparse.RawTextHelpFormatter,
+        description=(
+            "Insert blocks into the Notion page in config.md: days\n"
+            "newest first, entries within a day oldest first.\n"
+            "\n"
+            "Blocks JSON:\n"
+            '  [{"type": "heading_2"|"heading_3"|"paragraph"|\n'
+            '    "bulleted_list_item"|"to_do", "text": "...",\n'
+            '    "checked": false},\n'
+            '   {"type": "image", "file": "<path>"}]\n'
+            "\n"
+            "Image files are uploaded to Notion first. Verifies the\n"
+            "append by reading the page's blocks back."
+        ))
+    p.add_argument("blocks", help="path to the blocks JSON file")
     args = parser.parse_args()
     {"store": cmd_store, "crop": cmd_crop,
      "append": cmd_append}[args.command](args)

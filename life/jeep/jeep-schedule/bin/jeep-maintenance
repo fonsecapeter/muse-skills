@@ -1,24 +1,4 @@
 #!/usr/bin/env python3
-"""Maintenance tooling for Peter's 2017 Jeep Wrangler JK.
-
-Two subcommands:
-
-    jeep-maintenance check
-    jeep-maintenance log --job "Cabin Air Filter" --date 2026-11-02 --miles 90123
-
-`check` is read-only: it reads the Jeep Service Log spreadsheet (Info,
-Oil Changes, Other tabs) via the Google Sheets connector CLI and the open
-Jeep-project todos via the notion skill's bin/notion-api, then prints a
-compact due report.
-
-`log` is the write path for completed work: it appends the actual row
-(date + mileage done), rolls the job's upcoming row forward to the new
-due date/mileage, and advances the Info tab's odometer anchor when the
-logged mileage is newer. It writes only to the spreadsheet. `--dry-run`
-prints the planned writes without applying them.
-
-Config lives in ../config.md (fenced JSON); nothing is hardcoded here.
-"""
 import argparse
 import calendar
 import datetime
@@ -449,20 +429,59 @@ def cmd_log(cfg: dict, args) -> str:
 
 
 def main(argv: list) -> int:
-    parser = argparse.ArgumentParser(prog="jeep-maintenance")
+    parser = argparse.ArgumentParser(
+        prog="jeep-maintenance",
+        formatter_class=argparse.RawTextHelpFormatter,
+        description="Maintenance tooling for Peter's 2017 Jeep "
+                    "Wrangler JK.",
+        epilog=(
+            "Config lives in ../config.md (fenced JSON); nothing is\n"
+            "hardcoded here.\n"
+            "\n"
+            "Example:\n"
+            '  jeep-maintenance log --job "Cabin Air Filter" '
+            "--date 2026-11-02 --miles 90123"
+        ),
+    )
     sub = parser.add_subparsers(dest="cmd", required=True)
-    sub.add_parser("check")
-    lp = sub.add_parser("log")
-    lp.add_argument("--job", required=True)
+    sub.add_parser(
+        "check", help="print a compact due report (read-only)",
+        formatter_class=argparse.RawTextHelpFormatter,
+        description=(
+            "Read-only. Reads the Jeep Service Log spreadsheet (Info,\n"
+            "Oil Changes, Other tabs) via the Google Sheets connector\n"
+            "CLI and the open Jeep-project todos via the notion\n"
+            "skill's bin/notion-api, then prints a compact due report."
+        ))
+    lp = sub.add_parser(
+        "log", help="log completed work to the spreadsheet",
+        formatter_class=argparse.RawTextHelpFormatter,
+        description=(
+            "The write path for completed work. Appends the actual row\n"
+            "(date + mileage done), rolls the job's upcoming row\n"
+            "forward to the new due date/mileage, and advances the\n"
+            "Info tab's odometer anchor when the logged mileage is\n"
+            "newer. Writes only to the spreadsheet."
+        ))
+    lp.add_argument("--job", required=True, help="job that was done")
     lp.add_argument("--date", required=True, help="date done, YYYY-MM-DD")
     lp.add_argument("--miles", required=True, type=int,
                     help="odometer mileage when the work was done")
-    lp.add_argument("--type", choices=["Scheduled", "One-off"])
-    lp.add_argument("--interval-mi", type=int)
-    lp.add_argument("--interval-mo", type=int)
-    lp.add_argument("--parts", default="")
-    lp.add_argument("--actor", default="Self")
-    lp.add_argument("--location", default="SF")
+    lp.add_argument("--type", choices=["Scheduled", "One-off"],
+                    help="job type (default: the job's known type, else "
+                         "Scheduled when an interval is given, else "
+                         "One-off)")
+    lp.add_argument("--interval-mi", type=int,
+                    help="service interval in miles (default: the job's "
+                         "known interval)")
+    lp.add_argument("--interval-mo", type=int,
+                    help="service interval in months (default: the "
+                         "job's known interval)")
+    lp.add_argument("--parts", default="", help="parts used")
+    lp.add_argument("--actor", default="Self",
+                    help="who did the work (default: Self)")
+    lp.add_argument("--location", default="SF",
+                    help="where the work was done (default: SF)")
     lp.add_argument("--oil", default="", help="oil used (Engine Oil logs)")
     lp.add_argument("--filter", default="",
                     help="filter used (Engine Oil logs)")

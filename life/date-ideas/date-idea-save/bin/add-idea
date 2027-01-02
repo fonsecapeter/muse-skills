@@ -1,13 +1,32 @@
 #!/usr/bin/env python3
-# add-idea — save one date idea as a row in Peter's "Date Ideas"
-# Notion database.
-# Usage: bin/add-idea "<name>" ["<url>"] --emoji "<emoji>"
-#        [--type "<Type>"] [--notes "<note>"]
-# New rows start at Status TODO and carry the given emoji as their
-# page icon. Re-reads the created row to verify before printing
-# success. Fails loudly (stderr + non-zero exit) on duplicates,
-# a missing emoji, or mismatches.
 import json, os, subprocess, sys
+
+HELP = """\
+usage: bin/add-idea "<name>" ["<url>"] --emoji "<emoji>"
+                    [--type "<Type>"] [--notes "<note>"]
+
+Save one date idea as a row in Peter's "Date Ideas" Notion database.
+New rows start at Status TODO and carry the given emoji as their page
+icon. The created row is re-read to verify (title, Status, Type,
+Link, icon) before success is printed.
+
+  --emoji "<emoji>"   required; one emoji that fits the idea
+  --type "<Type>"     one of: Day, Weekend away, Wineries
+                      (default: config.json's default_type, else Day)
+  --notes "<note>"    optional Notes text
+  "<url>"             optional link; must start with "http"
+
+Prints JSON: {"added", "url", "type", "notes", "emoji", "row_id",
+"verified"}.
+
+Fails loudly (stderr + exit 1) on a duplicate name (exact match,
+case-insensitive), a missing emoji, an unknown --type, a non-link
+url, the wrong number of arguments, any config or Notion failure, or
+if verification disagrees."""
+
+if len(sys.argv) > 1 and sys.argv[1] in ("-h", "--help"):
+    print(HELP)
+    sys.exit(0)
 
 SKILL_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 try:

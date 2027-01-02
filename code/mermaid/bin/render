@@ -1,17 +1,24 @@
 #!/usr/bin/env python3
-"""Wrap a mermaid diagram definition in the widget HTML shell.
-
-Reads the definition from a file argument or stdin, writes a compact
-HTML fragment that loads mermaid.js (CDN pinned in config.md) and renders
-the diagram on load. Prints the output path and nothing else.
-
-Usage: bin/render [--out FILE] [diagram.mmd]
-"""
 import json
 import os
 import re
 import sys
 import time
+
+HELP = """\
+usage: bin/render [--out FILE] [diagram.mmd]
+
+Wrap a mermaid diagram definition in the widget HTML shell. Reads the
+definition from diagram.mmd, or from stdin when no file is given (a
+wrapping ```mermaid fence is stripped), and writes a compact HTML
+fragment that loads mermaid.js (CDN pinned in config.md) and renders
+the diagram on load.
+
+  --out FILE   write the HTML fragment to FILE
+               (default: /tmp/mermaid-<epoch-seconds>.html)
+
+Prints the output path and nothing else. An empty diagram definition
+fails with an error on stderr and exit 1."""
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 SKILL_DIR = os.path.dirname(HERE)
@@ -29,6 +36,9 @@ def read_config():
 
 
 def main():
+    if len(sys.argv) > 1 and sys.argv[1] in ("-h", "--help"):
+        print(HELP)
+        return
     args = sys.argv[1:]
     out = None
     src_file = None

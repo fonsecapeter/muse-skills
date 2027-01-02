@@ -1,24 +1,34 @@
 #!/usr/bin/env python3
-"""Deterministic full-list snapshot of Peter's open Notion TODOs.
-
-Reads config.md, queries Notion (via the notion skill's bin/notion-api CLI)
-for all open todos, and prints JSON:
-
-    {"as_of": "2026-09-14", "notion_ok": true, "todos": [...]}
-
-Each todo: {"title", "project", "priority" ("P1"/"P2"/"P3"/null),
-"due" ("YYYY-MM-DD"/null), "created" ("YYYY-MM-DD"),
-"days_overdue" (int, 0 when not overdue)}.
-
-Sorted: P1 first, then P2, P3, unprioritized; due dates earliest first.
-On Notion failure prints {"notion_ok": false, ...} and exits 0.
-"""
 import datetime
 import json
 import os
 import re
 import subprocess
+import sys
 from zoneinfo import ZoneInfo
+
+HELP = """\
+usage: bin/todo-summary
+
+Deterministic full-list snapshot of Peter's Notion TODOs. Takes no
+arguments. Reads config.md and queries Notion (via the notion skill's
+bin/notion-api CLI) for every todo whose Status is not in
+closed_statuses.
+
+Prints one JSON object:
+  {"as_of": "YYYY-MM-DD", "notion_ok": true, "todos": [...],
+   "parked_count": N, "parked_with_due": [...]}
+Each todo is {"title", "project", "priority" (name or null),
+"due" ("YYYY-MM-DD" or null), "created" ("YYYY-MM-DD"),
+"days_overdue" (int, 0 when not overdue)}. Parked todos are also
+counted separately in parked_count, and parked_with_due lists the
+parked ones that carry a due date as {"title", "due", "url"}.
+
+Todos are sorted P0 first, then P1, P2, then the rest; within a
+priority, earliest due date first, then project and title.
+
+On Notion failure it still exits 0, printing empty lists with
+"notion_ok": false and an "error" message for the agent to report."""
 
 SKILL_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PROJECTS_DB = None  # discovered from the TODO db's Project relation at runtime
@@ -59,6 +69,9 @@ def project_names():
 
 def main():
     global PROJECTS_DB
+    if len(sys.argv) > 1 and sys.argv[1] in ("-h", "--help"):
+        print(HELP)
+        return
     cfg = load_config()
     todo_db = cfg["notion_todo_database_id"]
     closed = cfg.get("closed_statuses", ["Done", "Not Doing"])
