@@ -5,7 +5,7 @@ Pure functions over text so the parsing — the part that silently failed
 in Oct 2026 — is unit-testable. Used by bin/extract-invoice as a CLI:
 reads invoice text on stdin, prints the extraction as JSON, and exits
 non-zero with an EXTRACTION FAILED message when a required field is
-missing.
+missing. Run with --help for the CLI surface.
 """
 import json
 import re
@@ -56,6 +56,20 @@ def parse_invoice_text(text):
 
 
 def main():
+    if any(a in ("-h", "--help") for a in sys.argv[1:]):
+        print("""invoice_parse.py — parse Mission Pet Hospital invoice text.
+
+Usage: pdftotext -layout <invoice.pdf> - | invoice_parse.py
+
+Reads pdftotext -layout output on stdin (no other arguments) and
+prints JSON with keys "invoice_number", "date", "total",
+"line_items" (list of {"description", "amount"}), and "filename"
+(the canonical Drive name). Exits 1 with EXTRACTION FAILED on
+stderr, naming every required field that could not be parsed.
+
+Also importable: parse_invoice_text(text) and
+invoice_filename(mdy_date, invoice_number).""")
+        return 0
     try:
         result = parse_invoice_text(sys.stdin.read())
     except ValueError as e:

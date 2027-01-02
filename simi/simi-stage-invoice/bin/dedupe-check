@@ -1,8 +1,24 @@
 #!/bin/bash
-# dedupe-check <pdf> — check whether this invoice already lives in the Drive
-# folder. Prints JSON: {"sha256":..., "name_collisions":[...], "size_matches":[...]}.
-# A name collision with identical size is almost certainly a duplicate.
 set -euo pipefail
+case "${1:-}" in
+  -h|--help)
+    cat <<'EOF'
+dedupe-check — check whether an invoice PDF already lives in the Simi
+claims Drive folder (drive_folder_id in simi-claims/config.md).
+
+Usage: dedupe-check <pdf>
+
+Prints JSON: {"sha256": ..., "name_collisions": [...],
+"size_matches": [...]} — names of folder files matching this PDF's
+basename, and names matching its size. A name collision with
+identical size is almost certainly a duplicate.
+
+Exits 1 with DEDUPE CHECK FAILED on stderr if the Drive listing
+fails.
+EOF
+    exit 0
+    ;;
+esac
 PDF="$1"
 SKILL_DIR="$HOME/workspace/custom-skills/simi-claims"
 export SKILL_DIR PDF

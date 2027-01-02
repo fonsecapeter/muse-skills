@@ -1,18 +1,31 @@
 #!/usr/bin/env python3
-# trends — aggregate Peter's "Migraine Log" Notion database into
-# counts for a trends review: frequency by month, trigger and
-# prodrome counts, aura split, pain location/quality, symptoms,
-# onset timing, 2-hour treatment response, functional impact,
-# postdrome, average peak severity / duration / sleep / aura
-# minutes / prodrome lead, acute-treatment days per month (the
-# medication-overuse watch), and the treatment / what-helped
-# notes verbatim. Counting is deterministic; interpretation lives
-# in SKILL.md. Prints JSON. Fails loudly on any API failure.
 import collections
 import json
 import os
 import subprocess
 import sys
+
+HELP = """\
+usage: bin/trends
+
+Aggregate Peter's "Migraine Log" Notion database into counts for a
+trends review. Takes no arguments. Counting is deterministic;
+interpretation lives in SKILL.md.
+
+Prints one JSON object with: episode count and date range, episodes
+by month, trigger and prodrome counts, aura split, pain
+location/quality, symptoms, onset timing, 2-hour treatment response,
+functional impact, and postdrome counts; average peak severity,
+duration, sleep, aura minutes, and prodrome lead; acute-treatment
+days per month with the medication-overuse watch threshold from
+config.json; and the treatment / what-helped notes verbatim.
+
+Fails loudly (stderr + exit 1) on any config or Notion API
+failure."""
+
+if len(sys.argv) > 1 and sys.argv[1] in ("-h", "--help"):
+    print(HELP)
+    sys.exit(0)
 
 SKILL_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 try:

@@ -1,15 +1,4 @@
 #!/usr/bin/env python3
-"""Check that the repo and the live links agree with manifest.json.
-
-Two checks: every roster skill exists in its bucket with a
-SKILL.md, and bin/link-skills --check finds no drift in the
-destination. This is the deterministic half of the sanity pass that
-runs after each skill migration; the rest (catalog census, cron
-read-back) is checked by hand.
-
-Usage:
-    bin/verify [--repo PATH] [--dest PATH] [--manifest PATH]
-"""
 from __future__ import annotations
 
 import argparse
@@ -38,13 +27,30 @@ def roster_problems(repo: Path, manifest_path: Path) -> list[str]:
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(
-        description="Verify the repo and live links against the roster."
+        formatter_class=argparse.RawTextHelpFormatter,
+        description=(
+            "Check that the repo and the live links agree with\n"
+            "manifest.json.\n"
+            "\n"
+            "Two checks: every roster skill exists in its bucket with a\n"
+            "SKILL.md, and bin/link-skills --check finds no drift in the\n"
+            "destination."
+        ),
+        epilog=(
+            "This is the deterministic half of the sanity pass that runs\n"
+            "after each skill migration; the rest (catalog census, cron\n"
+            "read-back) is checked by hand. Prints FAIL lines and exits\n"
+            "non-zero on any problem."
+        ),
     )
     parser.add_argument("--repo", type=Path,
-                        default=Path(__file__).resolve().parent.parent)
+                        default=Path(__file__).resolve().parent.parent,
+                        help="repo root (default: this script's repo)")
     parser.add_argument("--dest", type=Path,
-                        default=Path.home() / "workspace" / "custom-skills")
-    parser.add_argument("--manifest", type=Path, default=None)
+                        default=Path.home() / "workspace" / "custom-skills",
+                        help="destination folder (default: ~/workspace/custom-skills)")
+    parser.add_argument("--manifest", type=Path, default=None,
+                        help="manifest path (default: <repo>/manifest.json)")
     args = parser.parse_args(argv)
 
     repo = args.repo.resolve()

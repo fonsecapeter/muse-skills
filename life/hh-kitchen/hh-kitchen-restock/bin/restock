@@ -1,14 +1,4 @@
 #!/usr/bin/env python3
-# restock — read and maintain the local HH Kitchen restock config.
-# Usage:
-#   bin/restock list                 grouped items + spec cards, as JSON
-#   bin/restock log-order "<text>"   append an order record locally
-# The skill's config.json names the local config file (outside the
-# repo). The items themselves live in the inventory skill's
-# catalog, read through its CLI; the Inventory list is also that
-# skill's. This CLI never touches a cart or an order.
-# Fails loudly (stderr + non-zero exit) on any bad config, ambiguous
-# shorthand, or failed read.
 import argparse
 import json
 import re
@@ -115,11 +105,32 @@ def cmd_learn(args):
 
 
 def main():
-    parser = argparse.ArgumentParser(prog="restock")
+    parser = argparse.ArgumentParser(
+        prog="restock",
+        formatter_class=argparse.RawTextHelpFormatter,
+        description=(
+            "Read and maintain the local HH Kitchen restock config.\n"
+            "\n"
+            "The items themselves live in the inventory skill's\n"
+            "catalog, read through its CLI; the Inventory list is also\n"
+            "that skill's."
+        ),
+        epilog=(
+            "The skill's config.json names the local config file\n"
+            "(outside the repo). This CLI never touches a cart or an\n"
+            "order. Fails loudly (stderr + non-zero exit) on any bad\n"
+            "config, ambiguous shorthand, or failed read."
+        ),
+    )
     sub = parser.add_subparsers(dest="command", required=True)
-    sub.add_parser("list")
-    p_order = sub.add_parser("log-order")
-    p_order.add_argument("summary")
+    sub.add_parser("list", help="grouped items + spec cards, as JSON",
+                   description="Print grouped items and spec cards, "
+                               "as JSON.")
+    p_order = sub.add_parser(
+        "log-order", help="append an order record locally",
+        description="Append an order record to the local config and "
+                    "print it as JSON.")
+    p_order.add_argument("summary", help="order summary text to record")
     args = parser.parse_args()
     {"list": cmd_list,
      "log-order": cmd_log_order}[args.command](args)

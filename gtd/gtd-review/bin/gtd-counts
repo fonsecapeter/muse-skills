@@ -1,19 +1,4 @@
 #!/usr/bin/env python3
-"""Count open items for the Sunday GTD digest. Read-only.
-
-Reads config values from ../config.md (the ```json fenced block), then:
-- Google Tasks: open counts for the configured lists (paginated).
-- Notion: open count for the TODO database via the notion skill's
-  bin/notion-api CLI (this skill defers to the notion skill for all
-  Notion access — it never reimplements auth).
-
-Prints JSON, e.g. {"intake": 12, "inventory": 3, "notion_todo": 41}.
-A source that errors reports null; the digest renders that as unavailable.
-
-Usage:
-    bin/gtd-counts
-    bin/gtd-counts --skip-google-tasks   # e.g. when the Tasks API is rate-limited
-"""
 import argparse
 import json
 import re
@@ -111,8 +96,31 @@ def notion_todo_count(database_id: str, closed_statuses: list[str]) -> int | Non
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser()
-    parser.add_argument("--skip-google-tasks", action="store_true")
+    parser = argparse.ArgumentParser(
+        formatter_class=argparse.RawTextHelpFormatter,
+        description=(
+            "Count open items for the Sunday GTD digest. Read-only.\n"
+            "\n"
+            "Reads config values from ../config.md (the ```json fenced\n"
+            "block), then counts:\n"
+            "- Google Tasks: open counts for the configured lists\n"
+            "  (paginated).\n"
+            "- Notion: open count for the TODO database via the notion\n"
+            "  skill's bin/notion-api CLI (this skill defers to the\n"
+            "  notion skill for all Notion access; it never reimplements\n"
+            "  auth)."
+        ),
+        epilog=(
+            'Prints JSON, e.g. {"intake": 12, "inventory": 3, '
+            '"notion_todo": 41}.\n'
+            "A source that errors reports null; the digest renders that\n"
+            "as unavailable."
+        ),
+    )
+    parser.add_argument("--skip-google-tasks", action="store_true",
+                        help="skip Google Tasks and report its lists as "
+                             "null (e.g. when the Tasks API is "
+                             "rate-limited)")
     args = parser.parse_args()
 
     config = load_config()

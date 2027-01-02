@@ -1,7 +1,18 @@
 #!/usr/bin/env python3
-"""Print the upcoming Sunday's date as YYYY-MM-DD in America/Los_Angeles.
-If today is Sunday, returns today."""
 import datetime
+import sys
+
+HELP = """\
+usage: bin/next-sunday
+
+Print the upcoming Sunday's date as YYYY-MM-DD in
+America/Los_Angeles. Takes no arguments. If today is Sunday, prints
+today. (If the timezone database is unavailable, falls back to the
+machine's local date.)"""
+
+if len(sys.argv) > 1 and sys.argv[1] in ("-h", "--help"):
+    print(HELP)
+    sys.exit(0)
 
 try:
     from zoneinfo import ZoneInfo

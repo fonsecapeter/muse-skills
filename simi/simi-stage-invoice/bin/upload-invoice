@@ -1,9 +1,23 @@
 #!/bin/bash
-# upload-invoice <local_pdf> <dest_name> [--folder <folder_id>] — upload a
-# renamed invoice PDF into a Drive folder (default: the simi-claims
-# drive_folder_id, i.e. the processed folder; pass --folder to override,
-# e.g. the unprocessed folder). Prints the uploaded file's name and link.
 set -euo pipefail
+case "${1:-}" in
+  -h|--help)
+    cat <<'EOF'
+upload-invoice — upload a renamed invoice PDF into a Drive folder.
+
+Usage: upload-invoice <local_pdf> <dest_name> [--folder <folder_id>]
+
+<local_pdf> must be an absolute path to an existing file. The folder
+defaults to the simi-claims drive_folder_id (the processed folder,
+from simi-claims/config.md); pass --folder to override, e.g. the
+unprocessed folder. Prints "uploaded: <name> | id: <file id>".
+
+Exits 1 with UPLOAD FAILED on stderr if the upload or the
+rename/move into the folder does not confirm.
+EOF
+    exit 0
+    ;;
+esac
 SKILL_DIR="$HOME/workspace/custom-skills/simi-claims"
 export SKILL_DIR PDF="$1" DEST="$2" FOLDER=""
 if [ "${3:-}" = "--folder" ] && [ -n "${4:-}" ]; then FOLDER="$4"; fi

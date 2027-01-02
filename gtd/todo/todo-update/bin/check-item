@@ -1,12 +1,26 @@
 #!/usr/bin/env python3
-# check-item — check (or uncheck) one to_do item inside a Notion todo's
-# body checklist, then re-read to verify. The partial-completion tool:
-# Peter finished one item of a bigger todo -> check that box, keep the
-# todo open.
-# Usage: bin/check-item <page-id> "<item text>" [--off]
-# Fails loudly (stderr + non-zero exit) on zero/multiple matches or if
-# verification disagrees.
 import json, os, re, subprocess, sys
+
+HELP = """\
+usage: bin/check-item <page-id> "<item text>" [--off]
+
+Check (or, with --off, uncheck) one to_do item inside a Notion todo's
+body checklist, then re-read the page to verify. The
+partial-completion tool: Peter finished one item of a bigger todo ->
+check that box, keep the todo open.
+
+<item text> is a case-insensitive substring of the item's text and
+must match exactly one to_do item.
+
+Prints JSON: {"page_id", "block_id", "text", "checked", "verified"}.
+
+Fails loudly (stderr + exit 1) on zero/multiple matches, any config
+or Notion failure, or if verification disagrees; the wrong number of
+arguments prints usage to stderr and exits 2."""
+
+if len(sys.argv) > 1 and sys.argv[1] in ("-h", "--help"):
+    print(HELP)
+    sys.exit(0)
 
 SKILL_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 try:

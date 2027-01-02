@@ -1,22 +1,4 @@
 #!/usr/bin/env python3
-"""Link the skills listed in manifest.json into a destination folder.
-
-Skills live nested in bucket folders in this repo and flat in the
-destination (default ~/workspace/custom-skills). This script is the
-only thing that creates those links, and it links exactly what the
-manifest lists.
-
-Usage:
-    bin/link-skills [--check] [--repo PATH] [--dest PATH]
-                    [--manifest PATH]
-
---check reports drift and changes nothing. It also reports links
-in the destination that the roster does not list, including
-dangling ones. Without it, missing links are created and links
-pointing at the wrong source are repaired. A real file or directory
-sitting where a link belongs is never replaced: the run fails
-before changing anything.
-"""
 from __future__ import annotations
 
 import argparse
@@ -153,7 +135,24 @@ def apply(links: list[Link]) -> list[str]:
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(
-        description="Link the manifest's skills into the destination folder."
+        formatter_class=argparse.RawTextHelpFormatter,
+        description=(
+            "Link the skills listed in manifest.json into a destination\n"
+            "folder.\n"
+            "\n"
+            "Skills live nested in bucket folders in this repo and flat in\n"
+            "the destination (default ~/workspace/custom-skills). This is\n"
+            "the only thing that creates those links, and it links exactly\n"
+            "what the manifest lists."
+        ),
+        epilog=(
+            "--check reports drift and changes nothing. It also reports\n"
+            "links in the destination that the roster does not list,\n"
+            "including dangling ones. Without it, missing links are\n"
+            "created and links pointing at the wrong source are repaired.\n"
+            "A real file or directory sitting where a link belongs is\n"
+            "never replaced: the run fails before changing anything."
+        ),
     )
     parser.add_argument("--check", action="store_true",
                         help="report drift only; change nothing")

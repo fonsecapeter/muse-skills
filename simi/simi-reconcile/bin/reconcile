@@ -1,34 +1,41 @@
 #!/usr/bin/env python3
-# bin/reconcile — three-way reconciliation of Gmail, Drive, and the
-# spreadsheet, then content-level verification. Idempotent; safe to
-# rerun any time the piles look off.
-#
-# Phase 1 — reconcile. Enumerate invoice attachments across ALL Mission
-#   Pet Hospital emails. Build exact indexes from Drive PDF *contents*
-#   (invoice number and date+total per file, both folders) and from the
-#   spreadsheet. For each Gmail invoice:
-#     in Drive and in Sheet  -> captured, skip
-#     in neither             -> line up (upload to invoices/todo folder +
-#                               todo row, atomic per invoice: both
-#                               writes verified before moving on)
-#     in Drive, not in Sheet -> heal: log the missing row
-#     in Sheet, not in Drive -> heal: upload the missing PDF
-#     extraction failed      -> needs_review
-#   A half-finished invoice is never marked captured, so an interrupted
-#   run resumes cleanly — at worst one invoice is retried.
-#
-# Phase 2 — verify (fresh reads, ETL-style). For every PDF in the
-#   todo folder: download, extract, and check the extracted date
-#   matches the filename, a spreadsheet row exists, invoice numbers and
-#   byte hashes are unique (two invoices on the same day are fine when
-#   numbers/amounts differ). Every todo row must pair to a file.
-#   Safe problems are healed (missing row logged, misnamed file renamed);
-#   the rest is reported. The processed folder is scanned for duplicate
-#   invoice numbers too.
-#
-# Idempotent: reruns find nothing new.
-# Usage: bin/reconcile
-import json, os, re, hashlib, base64, subprocess, tempfile
+import json, os, re, hashlib, base64, subprocess, sys, tempfile
+
+HELP = """\
+usage: bin/reconcile
+
+Three-way reconciliation of Mission Pet Hospital invoices across
+Gmail, Drive, and the spreadsheet, then content-level verification.
+Takes no arguments. Idempotent; safe to rerun any time the piles look
+off — reruns find nothing new.
+
+Phase 1 reconciles every Gmail invoice against Drive and the
+spreadsheet: captured in both is skipped; in neither is lined up
+(upload to the invoices/todo folder + a todo row); in Drive only
+heals by logging the missing row; in the spreadsheet only heals by
+uploading the missing PDF; an invoice that can't be extracted is
+reported under needs_review, not staged.
+
+Phase 2 re-reads everything fresh and verifies the todo folder:
+filename dates match the extracted dates, every PDF has a
+spreadsheet row, invoice numbers and byte hashes are unique, every
+todo row pairs to a file, and the processed folder holds no
+duplicate invoice numbers. Safe problems are healed (missing row
+logged, misnamed file renamed); the rest is reported.
+
+Side effects: Drive uploads and renames, spreadsheet rows, local
+backups of uploaded PDFs, and the seen-message/content-hash state
+file. A half-finished invoice is never marked captured, so an
+interrupted run resumes cleanly on rerun.
+
+Prints a JSON report: {"phase1", "phase2", "messages_scanned"}.
+Problems that can't be healed appear in the report (needs_review,
+incomplete, duplicates, rows_without_files); a config or API failure
+that stops the run exits non-zero."""
+
+if len(sys.argv) > 1 and sys.argv[1] in ("-h", "--help"):
+    print(HELP)
+    sys.exit(0)
 
 INBOX = os.path.expanduser("~/workspace/custom-skills/simi-inbox-scan")
 cfg = json.loads(re.search(r'```json\n(.*?)```',
@@ -249,6 +256,8 @@ report = {"phase1": {"lined_up": [], "healed_rows": [], "healed_uploads": [],
           "messages_scanned": 0}
 
 # ---------------- Phase 1: reconcile ----------------
+# Indexes are exact, built from PDF contents (invoice number and
+# date+total, both Drive folders) and spreadsheet rows — not filenames.
 didx_un = build_drive_index(TODO_FOLDER)
 didx_pr = build_drive_index(PROCESSED)
 sidx = build_sheet_index()
@@ -317,6 +326,8 @@ for m in gmail_list_all(cfg["gmail_query"]):
         else:
             ok_log, log_out = False, "upload failed, row not attempted"
         os.unlink(tmp)
+        # Only a fully verified invoice is marked captured; a
+        # half-finished one is retried on the next run.
         if ok_up and ok_log:
             stored.add(h)
             if num:
@@ -342,6 +353,9 @@ for m in gmail_list_all(cfg["gmail_query"]):
                  "detail": "%s / %s" % (up_out, log_out)})
 
 # ---------------- Phase 2: verify (fresh reads) ----------------
+# Fresh reads, not phase 1's indexes: phase 1 may have just healed a
+# row or upload that verification must see. Safe problems heal here
+# (missing row, misnamed file); the rest only reports.
 vdidx = build_drive_index(TODO_FOLDER)
 vsidx = build_sheet_index()
 vfiles = [f for f in vdidx["files"] if not f.get("skipped")]
@@ -370,7 +384,8 @@ for f in vfiles:
             if num:
                 vsidx["by_num"][num] = True
             vsidx["by_dt"][(fiso, norm_total(f["total"]))] = True
-    # uniqueness
+    # uniqueness: same-day invoices are fine when numbers/amounts
+    # differ; a repeated invoice number or byte hash is not.
     if num:
         seen_nums.setdefault(num, []).append(f["name"])
     if f.get("sha256"):

@@ -1,20 +1,35 @@
 #!/bin/bash
-# log-claim --date YYYY-MM-DD --location MPH --cost 885.22 --status todo \
-#           --what "cardiac ultrasound + bloodwork" --invoice-id 344309 \
-#           [--claim-id 2026012702810] [--submitted-date YYYY-MM-DD] \
-#           [--amount-paid 1460.00] \
-#           [--notes "..."]
-# Appends one tracking row to the spreadsheet (columns B..K, Peter's
-# order: invoice_id, claim_id, treatment_date, submitted_date, status,
-# cost, amount_paid, location, what, notes).
-# Default status is todo (invoice captured, not yet filed on Nationwide).
-# invoice_id is required for MPH rows; leave blank for other locations.
-# Args reach python via env (base64, newline-joined), never through backtick
-# command substitution — backtick nesting breaks on quoted values, so the
-# whole body is a single python heredoc with values passed as env vars.
 set -euo pipefail
+case "${1:-}" in
+  -h|--help)
+    cat <<'EOF'
+log-claim — append one tracking row to the Simi claims spreadsheet
+(columns B..K, Peter's order: invoice_id, claim_id, treatment_date,
+submitted_date, status, cost, amount_paid, location, what, notes).
+The spreadsheet is read from simi-claims/config.md.
+
+Usage: log-claim --date YYYY-MM-DD --location MPH --cost 885.22 \
+         --what "cardiac ultrasound + bloodwork" --invoice-id 344309 \
+         [--status todo] [--claim-id 2026012702810] \
+         [--submitted-date YYYY-MM-DD] [--amount-paid 1460.00] \
+         [--notes "..."]
+
+Required: --date, --location, --cost, --what. --status defaults to
+todo (invoice captured, not yet filed on Nationwide). --invoice-id is
+required for MPH rows; leave it blank for other locations.
+
+Prints "row appended: <range>" on success. Unknown or missing args
+exit non-zero with a message; an append the spreadsheet does not
+confirm prints LOG FAILED to stderr and exits 1.
+EOF
+    exit 0
+    ;;
+esac
 SKILL_DIR="$(cd "$(dirname "$0")/.." && pwd)"
 export SKILL_DIR
+# Args reach python via env (base64, newline-joined), never through
+# backtick command substitution — backtick nesting breaks on quoted
+# values, so the body is one python heredoc with values as env vars.
 RAW_ARGS=""
 for a in "$@"; do
   RAW_ARGS="${RAW_ARGS}$(printf '%s' "$a" | base64 | tr -d '\n')"$'\n'

@@ -1,17 +1,4 @@
 #!/usr/bin/env python3
-# batteries — read Peter's local device registry and resolve a
-# device (or an Inventory item naming one) to the batteries it
-# takes. The batteries themselves are items in the inventory
-# skill's catalog, read through its CLI; the registry holds only
-# devices, whose slots reference catalog item ids.
-# Usage:
-#   bin/batteries list               devices, slots resolved, as JSON
-#   bin/batteries resolve "<text>"   devices named in the text,
-#                                    with their battery slots
-#                                    resolved to battery specs
-# The registry lives in the local config named in config.json
-# (outside the repo). This CLI never orders anything. Fails loudly
-# (stderr + non-zero exit) on any bad config or unmatched text.
 import argparse
 import json
 import os
@@ -104,11 +91,39 @@ def cmd_resolve(args):
 
 
 def main():
-    parser = argparse.ArgumentParser(prog="batteries")
+    parser = argparse.ArgumentParser(
+        prog="batteries",
+        formatter_class=argparse.RawTextHelpFormatter,
+        description=(
+            "Read Peter's local device registry and resolve a device\n"
+            "(or an Inventory item naming one) to the batteries it\n"
+            "takes.\n"
+            "\n"
+            "The batteries themselves are items in the inventory\n"
+            "skill's catalog, read through its CLI; the registry holds\n"
+            "only devices, whose slots reference catalog item ids."
+        ),
+        epilog=(
+            "The registry lives in the local config named in\n"
+            "config.json (outside the repo). This CLI never orders\n"
+            "anything. Fails loudly (stderr + non-zero exit) on any\n"
+            "bad config or unmatched text."
+        ),
+    )
     sub = parser.add_subparsers(dest="command", required=True)
-    sub.add_parser("list")
-    p_resolve = sub.add_parser("resolve")
-    p_resolve.add_argument("text")
+    sub.add_parser("list", help="devices, slots resolved, as JSON",
+                   description="Print all devices with their battery "
+                               "slots resolved, as JSON.")
+    p_resolve = sub.add_parser(
+        "resolve",
+        help="devices named in the text, with battery slots resolved "
+             "to battery specs",
+        description="Print the devices named in the text, with their "
+                    "battery slots resolved to battery specs, as JSON.")
+    p_resolve.add_argument(
+        "text",
+        help="text naming a device (or an Inventory item / battery "
+             "naming one)")
     args = parser.parse_args()
     {"list": cmd_list, "resolve": cmd_resolve}[args.command](args)
 

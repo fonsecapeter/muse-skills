@@ -52,6 +52,13 @@ substitute for following the conventions.
   message on any failure, and validates its results (return code + parsed
   fields) before claiming success. Never print success from an
   unvalidated parse or an error body.
+- **CLIs self-document via `--help`.** `--help` is the script's public
+  surface, like a public docstring: what it does, usage, arguments,
+  output, and failure behavior, for an external audience. No usage
+  comment or docstring at the top of the file — using a script never
+  requires reading it, only `--help`; drop into the code only for
+  nuanced needs. Comments inside a script are internal: more room for
+  detail, still concise, never over-commented.
 - **Verify chained shell edits landed.** In a chained shell command,
   one failable step silently aborts every later step in the `&&`
   chain — verify each edit landed (grep the result) instead of

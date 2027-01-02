@@ -1,13 +1,31 @@
 #!/usr/bin/env python3
-# scan-inbox — pull Peter's recent Gmail inbox and nominate the messages
-# that might be important: unread mail plus anything matching the watch
-# senders/terms in config.md. Deterministic only — importance judgment
-# lives in SKILL.md, in the agent. Prints a JSON report.
-# Usage: bin/scan-inbox
-# Fails loudly (stderr + non-zero exit) on any Gmail or parse failure.
 import json, os, re, subprocess, sys
 from datetime import datetime, timedelta, timezone
 from zoneinfo import ZoneInfo
+
+HELP = """\
+usage: bin/scan-inbox
+
+Pull Peter's recent Gmail inbox and nominate the messages that might
+be important: unread mail plus anything matching the watch
+senders/terms in config.md, within the configured window_hours.
+Excluded senders are dropped, and excluded terms drop a message
+unless it also has a watch hit. Deterministic only — importance
+judgment lives in SKILL.md, in the agent. Takes no arguments and
+changes nothing in Gmail.
+
+Prints a JSON report: {"as_of", "window_hours", "gmail_ok",
+"count_total", "candidates", "others"}. Candidates (unread first,
+then most watch hits) carry {"id", "from", "subject", "date",
+"snippet", "unread", "link", "hits"}; others carry the same minus
+snippet/link/hits.
+
+Fails loudly (stderr + exit 1) on any config, Gmail, or parse
+failure."""
+
+if len(sys.argv) > 1 and sys.argv[1] in ("-h", "--help"):
+    print(HELP)
+    sys.exit(0)
 
 SKILL_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 try:

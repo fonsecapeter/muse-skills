@@ -1,29 +1,32 @@
 #!/usr/bin/env python3
-"""Append a dated learning to the central learning log.
-
-All pending learnings live in one file — <log_dir>/learnings.md
-(log_dir from ../config.md; reads skills_dirs and timezone from
-the same block). Each entry is one line tagged with its skill:
-
-    - [2026-11-06] [simi-claims] the learning text
-
-Learnings that span skills, or belong to no single skill, use the
-tag cross-skill instead of a skill name. Skill names are matched
-against the live tree after stripping a leading local-/local_
-prefix, so a skill resolves by its bare name or its legacy
-prefixed name — and a name that resolves to nothing is an error,
-which keeps the tags honest.
-
-Usage:
-    bin/record-learning <skill-name> "<learning>"
-    bin/record-learning cross-skill "<learning>"
-"""
 import json
 import re
 import sys
 from datetime import datetime
 from pathlib import Path
 from zoneinfo import ZoneInfo
+
+HELP = """\
+usage: bin/record-learning <skill-name> "<learning>"
+       bin/record-learning cross-skill "<learning>"
+
+Append a dated learning to the central learning log. All pending
+learnings live in one file — <log_dir>/learnings.md (log_dir,
+skills_dirs, and timezone come from ../config.md; the log and its
+directory are created if missing). Each entry is one line tagged
+with its skill:
+
+    - [2026-11-06] [simi-claims] the learning text
+
+Learnings that span skills, or belong to no single skill, use the
+tag cross-skill instead of a skill name. Skill names are matched
+against the live tree after stripping a leading local-/local_
+prefix, so a skill resolves by its bare name or its legacy prefixed
+name — and a name that resolves to nothing is an error, which keeps
+the tags honest.
+
+Prints "recorded: <log path>". An unknown skill or the wrong number
+of arguments fails with a message on stderr and exit 1."""
 
 SKILL_DIR = Path(__file__).resolve().parent.parent
 
@@ -46,6 +49,9 @@ def norm(name):
 
 
 def main():
+    if len(sys.argv) > 1 and sys.argv[1] in ("-h", "--help"):
+        print(HELP)
+        return
     if len(sys.argv) != 3:
         sys.exit('usage: record-learning <skill-name> "<learning>"')
     skill, text = sys.argv[1], sys.argv[2]

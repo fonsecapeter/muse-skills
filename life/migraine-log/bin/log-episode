@@ -1,18 +1,4 @@
 #!/usr/bin/env python3
-# log-episode — add one migraine episode as a row in Peter's
-# "Migraine Log" Notion database.
-# Usage: bin/log-episode [--date YYYY-MM-DD] [--title "<title>"]
-#        [--peak N] [--duration-hours N] [--aura "<aura>"]
-#        [--prodrome "a,b"] [--prodrome-lead-hours N]
-#        [--triggers "a,b"] [--sleep-hours N] [--onset "<when>"]
-#        [--pain "a,b"] [--pain-quality "a,b"] [--symptoms "a,b"]
-#        [--aura-minutes N] [--treatment "<text>"]
-#        [--response-2h "<response>"] [--impact "<impact>"]
-#        [--postdrome "a,b"] [--helped "<text>"] [--notes "<text>"]
-# Multi-select values must come from config.json's vocabulary.
-# Fields not passed stay empty (unknown is not "none"). Re-reads
-# the created row to verify before printing success. Fails loudly
-# (stderr + non-zero exit) on bad values or a duplicate title.
 import argparse
 import datetime
 import json
@@ -90,27 +76,63 @@ def multi(values):
     return {"multi_select": [{"name": v} for v in values]}
 
 
-parser = argparse.ArgumentParser(prog="log-episode")
-parser.add_argument("--date", default=datetime.date.today().isoformat())
-parser.add_argument("--title")
-parser.add_argument("--peak", type=float)
-parser.add_argument("--duration-hours", type=float)
-parser.add_argument("--aura")
-parser.add_argument("--prodrome")
-parser.add_argument("--triggers")
-parser.add_argument("--pain")
-parser.add_argument("--symptoms")
-parser.add_argument("--sleep-hours", type=float)
-parser.add_argument("--onset")
-parser.add_argument("--pain-quality")
-parser.add_argument("--aura-minutes", type=float)
-parser.add_argument("--prodrome-lead-hours", type=float)
-parser.add_argument("--treatment")
-parser.add_argument("--response-2h")
-parser.add_argument("--impact")
-parser.add_argument("--postdrome")
-parser.add_argument("--helped")
-parser.add_argument("--notes")
+parser = argparse.ArgumentParser(
+    prog="log-episode",
+    formatter_class=argparse.RawTextHelpFormatter,
+    description='Add one migraine episode as a row in Peter\'s '
+                '"Migraine Log" Notion database.',
+    epilog=(
+        "Select and multi-select values must come from config.json's\n"
+        "vocabulary; multi-selects are comma-separated. Fields not\n"
+        "passed stay empty (unknown is not \"none\"). Re-reads the\n"
+        "created row to verify before printing success as JSON.\n"
+        "Fails loudly (stderr + non-zero exit) on bad values or a\n"
+        "duplicate title."
+    ),
+)
+parser.add_argument("--date", default=datetime.date.today().isoformat(),
+                    help="episode date, YYYY-MM-DD (default: today)")
+parser.add_argument("--title",
+                    help="row title (default: the date; pass one for a "
+                         "second episode the same day)")
+parser.add_argument("--peak", type=float,
+                    help="peak severity on Peter's 1-5 scale")
+parser.add_argument("--duration-hours", type=float,
+                    help="episode duration in hours")
+parser.add_argument("--aura", help="aura (config vocabulary)")
+parser.add_argument("--prodrome",
+                    help="comma-separated prodrome values (config "
+                         "vocabulary)")
+parser.add_argument("--triggers",
+                    help="comma-separated trigger values (config "
+                         "vocabulary)")
+parser.add_argument("--pain",
+                    help="comma-separated pain locations (config "
+                         "vocabulary)")
+parser.add_argument("--symptoms",
+                    help="comma-separated symptom values (config "
+                         "vocabulary)")
+parser.add_argument("--sleep-hours", type=float,
+                    help="hours slept the prior night (0-24)")
+parser.add_argument("--onset",
+                    help="onset timing (config vocabulary)")
+parser.add_argument("--pain-quality",
+                    help="comma-separated pain-quality values (config "
+                         "vocabulary)")
+parser.add_argument("--aura-minutes", type=float,
+                    help="aura duration in minutes")
+parser.add_argument("--prodrome-lead-hours", type=float,
+                    help="hours of prodrome lead time")
+parser.add_argument("--treatment", help="treatment taken (free text)")
+parser.add_argument("--response-2h",
+                    help="response at 2 hours (config vocabulary)")
+parser.add_argument("--impact",
+                    help="functional impact (config vocabulary)")
+parser.add_argument("--postdrome",
+                    help="comma-separated postdrome values (config "
+                         "vocabulary)")
+parser.add_argument("--helped", help="what helped (free text)")
+parser.add_argument("--notes", help="notes (free text)")
 args = parser.parse_args()
 
 try:
